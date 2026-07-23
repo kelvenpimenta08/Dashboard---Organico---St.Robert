@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Fábio Queiroz · Keepads</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#00CA9E; --green-d:#00a884; --green-soft:#e6faf5;
+  --ink:#0D0D0D; --txt:#0D0D0D; --mute:#6b7280; --line:#e8ebef;
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f7f9fb; --red:#ef5b4c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Poppins',system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:34px 26px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
+.logo b{color:var(--green)}
+.logo .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-left:1px}
+.tagline{font-size:10px;color:var(--mute);letter-spacing:2px;text-transform:uppercase;border-left:1px solid var(--line);padding-left:12px}
+.head h1{font-size:25px;font-weight:700;letter-spacing:-.5px}
+.head h1 b{color:var(--green-d)}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--green-d);text-transform:uppercase;font-weight:700;margin-bottom:7px}
+.sub{color:var(--mute);font-size:13px;margin-top:5px}
+.tag{font-size:11px;color:var(--green-d);border:1.5px solid var(--green);padding:6px 14px;border-radius:20px;background:var(--green-soft);font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:none;color:var(--mute);font-size:13px;font-weight:600;padding:12px 20px;cursor:pointer;border-bottom:3px solid transparent;transition:.15s;font-family:inherit}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--green)}
+.view{display:none}.view.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(13,13,13,.04)}
+.kpi .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+.kpi .val{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-.5px;color:var(--ink)}
+.kpi .val.green{color:var(--green-d)}
+.kpi .meta{font-size:11px;color:var(--mute);margin-top:5px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(13,13,13,.04)}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ink);margin-bottom:4px;font-weight:700}
+.card .h-sub{font-size:11px;color:var(--mute);margin-bottom:18px}
+.chart-box{position:relative;height:280px}.chart-sm{position:relative;height:240px}
+.insight{background:var(--green-soft);border:1px solid var(--green);border-radius:16px;padding:22px 24px;margin-top:18px}
+.insight h3{font-size:12px;letter-spacing:2px;color:var(--green-d);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.insight p{font-size:14px;line-height:1.65;color:#1a3d35}.insight b{color:var(--green-d)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--mute);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:1px;padding:10px 8px;border-bottom:2px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid var(--line);color:#374151}
+tr:hover td{background:var(--green-soft)}
+.pill{font-size:10px;padding:3px 9px;border-radius:12px;font-weight:600;white-space:nowrap}
+.p-reel{background:#fdeae7;color:var(--red)}.p-img{background:var(--green-soft);color:var(--green-d)}.p-car{background:#fff4d6;color:#b8860b}
+.num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.desc{color:var(--mute);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{text-align:center;color:var(--mute);font-size:11px;margin-top:34px;letter-spacing:.5px}
+.foot b{color:var(--green-d)}
+a.lk{color:var(--green-d);text-decoration:none;font-size:11px;font-weight:600}a.lk:hover{text-decoration:underline}
+.t10{display:flex;flex-direction:column;gap:12px}
+.post{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:.15s}
+.post:hover{border-color:var(--green)}
+.rank{font-size:22px;font-weight:800;color:var(--green-d);text-align:center;font-variant-numeric:tabular-nums}
+.post .body .top{display:flex;gap:8px;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+.post .tema{font-size:10px;color:var(--green-d);letter-spacing:.5px;font-weight:600}
+.post .txt{font-size:12.5px;color:#374151;line-height:1.4}
+.post .met{text-align:right;min-width:110px}
+.post .met .big{font-size:20px;font-weight:800;color:var(--green-d);font-variant-numeric:tabular-nums}
+.post .met .lbl{font-size:10px;color:var(--mute);text-transform:uppercase}
+.post .met .sm{font-size:10px;color:var(--mute);margin-top:3px}
+.themebar{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.tb-row{display:grid;grid-template-columns:180px 1fr 60px;gap:12px;align-items:center;font-size:12px}
+.tb-track{height:22px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.tb-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-d));border-radius:6px}
+.wins{list-style:none;font-size:13px;line-height:1.7;color:#374151}
+.wins li b{color:var(--green-d)}
+.spikes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.spike{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px;border-top:3px solid var(--green)}
+.spike .sm-mes{font-size:11px;color:var(--green-d);font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+.spike .sm-h{font-size:16px;font-weight:700;margin:6px 0 2px;color:var(--ink)}
+.spike .sm-num{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+.spike .sm-big{font-size:34px;font-weight:800;color:var(--green-d);font-variant-numeric:tabular-nums}
+.spike .sm-pct{font-size:12px;color:var(--ink);font-weight:600;background:var(--green-soft);padding:2px 8px;border-radius:10px}
+.spike .sm-meta{font-size:11px;color:var(--mute);margin-bottom:14px}
+.spike ul{list-style:none}
+.spike li{padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5}
+.spike li b{color:var(--green-d);display:block;margin-bottom:2px}
+.spike li span{color:var(--mute)}
+.spike a.lk{margin-top:12px;display:inline-block}
+.conc{background:var(--ink);border-radius:14px;padding:20px 22px;margin-top:16px}
+.conc .lbl{font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.conc p{font-size:13px;line-height:1.6;color:#e8ebef;margin-bottom:10px}
+.conc p:last-child{margin-bottom:0}.conc b{color:var(--green)}
+.action{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:6px}
+.act{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:10px;padding:16px}
+.act .d{font-size:11px;color:var(--green-d);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.act .h{font-size:14px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.act .p{font-size:12px;color:var(--mute);line-height:1.5}
+.warn{border-left-color:var(--red)} .warn .d{color:var(--red)}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.head h1{font-size:20px}.desc{max-width:140px}.post{grid-template-columns:32px 1fr}.post .met{grid-column:2;text-align:left}.tb-row{grid-template-columns:120px 1fr 50px}.spikes{grid-template-columns:1fr}}
+.tbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.seg-filter{display:flex;gap:6px;background:var(--panel2);padding:4px;border-radius:10px}
+.chip{background:none;border:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--mute);padding:7px 14px;border-radius:7px;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--ink)}
+.chip.active{background:var(--green);color:#fff}
+.dinp{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-family:inherit;font-size:12px;color:var(--ink);outline:none;background:#fff}
+.dinp:focus{border-color:var(--green)}
+.dsep{font-size:11px;color:var(--mute);font-weight:600}
+.search{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-family:inherit;font-size:13px;color:var(--ink);outline:none}
+.search:focus{border-color:var(--green)}
+.count{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.tscroll{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.mtable{font-size:12px}
+.mtable thead th{position:sticky;top:0;background:#fff;z-index:2;cursor:pointer;user-select:none;white-space:nowrap;padding:12px 10px}
+.mtable thead th[data-s]:hover{color:var(--green-d)}
+.mtable thead th.r{text-align:right}
+.mtable thead th.sorted::after{content:" ↓";color:var(--green-d)}
+.mtable thead th.sorted.asc::after{content:" ↑"}
+.mtable td{padding:9px 10px;white-space:nowrap}
+.mtable td.r{text-align:right;font-variant-numeric:tabular-nums}
+.mtable td.txt-col,.mtable th.txt-col{white-space:normal;max-width:280px;min-width:200px;color:var(--mute);font-size:11.5px;text-align:left}
+.mtable td.hi{color:var(--green-d);font-weight:700}
+.mtable .lk{font-size:14px}
+@media(max-width:880px){.mtable td.txt-col,.mtable th.txt-col{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="brand"><span class="logo">keep<b>ads</b><span class="dot"></span></span><span class="tagline">Performance &amp; Estratégia</span></div>
+      <div class="eyebrow">Análise de Conteúdo · Instagram Orgânico</div>
+      <h1>Dashboard de Conteúdo · <b id="mCliente"></b></h1>
+      <div class="sub" id="mSub"></div>
+    </div>
+    <div class="tag" id="mTag">Orgânico</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-v="exec">Executivo</button>
+    <button class="tab" data-v="comp">Comparativo · Meses</button>
+    <button class="tab" data-v="met">Métricas · Posts</button>
+  </div>
+
+  <div class="view active" id="v-exec">
+  <div class="tbar" style="margin-bottom:18px">
+    <span style="font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:600">Período:</span>
+    <div class="seg-filter" id="mesFilter" style="flex-wrap:wrap"></div>
+    <span class="dsep">ou intervalo:</span>
+    <input type="date" class="dinp d-from" aria-label="data inicial">
+    <span class="dsep">até</span>
+    <input type="date" class="dinp d-to" aria-label="data final">
+    <button class="chip d-clear" type="button">limpar datas</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Alcance total</div><div class="val green" id="kAlc"></div><div class="meta">média de <span id="kAlcmed"></span>/post</div></div>
+    <div class="kpi"><div class="lbl">Visualizações</div><div class="val" id="kViews"></div><div class="meta">vídeos + imagens</div></div>
+    <div class="kpi"><div class="lbl">Novos seguidores</div><div class="val green" id="kSeg"></div><div class="meta">atribuídos a posts</div></div>
+    <div class="kpi"><div class="lbl">Curtidas</div><div class="val" id="kCur"></div><div class="meta"><span id="kComent"></span> comentários</div></div>
+    <div class="kpi"><div class="lbl">Salvamentos</div><div class="val" id="kSalv"></div><div class="meta"><span id="kComp"></span> compart.</div></div>
+    <div class="kpi"><div class="lbl">Taxa engaj. média</div><div class="val green" id="kEr"></div><div class="meta">engaj. / alcance</div></div>
+    <div class="kpi"><div class="lbl">Taxa de seguidor</div><div class="val green" id="kTxSeg"></div><div class="meta">seguem / alcançados</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Alcance e Engajamento por mês</h3><div class="h-sub">Alcance (barras) vs. interações totais (linha)</div><div class="chart-box"><canvas id="chMonth"></canvas></div></div>
+    <div class="card"><h3>Seguidores ganhos por mês</h3><div class="h-sub">Quais meses puxaram o crescimento</div><div class="chart-sm"><canvas id="chSeg"></canvas></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Origem dos seguidores por formato</h3><div class="h-sub">Qual formato realmente capta seguidores</div><div class="chart-sm"><canvas id="chSegTipo"></canvas></div></div>
+    <div class="card"><h3>Alcance médio por formato</h3><div class="h-sub">Eficiência de distribuição</div><div class="chart-sm"><canvas id="chTipo"></canvas></div></div>
+  </div>
+  <div class="insight"><h3>Leitura estratégica</h3><p id="insightTxt"></p></div>
+  </div>
+
+  <div class="view" id="v-comp">
+  <div class="tbar" style="margin-bottom:18px">
+    <span style="font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:600">Período:</span>
+    <div class="seg-filter" id="mesFilterComp" style="flex-wrap:wrap"></div>
+    <span class="dsep">ou intervalo:</span>
+    <input type="date" class="dinp d-from" aria-label="data inicial">
+    <span class="dsep">até</span>
+    <input type="date" class="dinp d-to" aria-label="data final">
+    <button class="chip d-clear" type="button">limpar datas</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total de posts</div><div class="val" id="cTotal"></div><div class="meta" id="cSpanMeta"></div></div>
+    <div class="kpi"><div class="lbl">Média posts/dia</div><div class="val green" id="cPpd"></div><div class="meta">nos dias com publicação</div></div>
+    <div class="kpi"><div class="lbl">Dias ativos</div><div class="val" id="cActive"></div><div class="meta">dias com ao menos 1 post</div></div>
+    <div class="kpi"><div class="lbl">Dia de maior volume</div><div class="val" id="cMaxDay"></div><div class="meta" id="cMaxDayMeta"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>Comparativo mês a mês</h3>
+    <div class="h-sub">Variação de cada mês contra o anterior. Verde sobe, vermelho cai.</div>
+    <div class="tscroll" style="max-height:none">
+    <table class="mtable" id="compTable">
+      <thead><tr>
+        <th>Mês</th>
+        <th class="r">Posts</th>
+        <th class="r">Posts/dia</th>
+        <th class="r">Alcance</th>
+        <th class="r">Alc. médio</th>
+        <th class="r">Seguidores</th>
+        <th class="r">Seg./post</th>
+        <th class="r">Tx. seguidor</th>
+        <th class="r">Eng.%</th>
+      </tr></thead>
+      <tbody id="compBody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Volume x cadência por mês</h3><div class="h-sub">Nº de posts (barra) vs. posts por dia (linha)</div><div class="chart-box"><canvas id="chVolMes"></canvas></div></div>
+    <div class="card"><h3>Crescimento vs. volume por mês</h3><div class="h-sub">Seguidores ganhos (barra) vs. posts publicados (linha)</div><div class="chart-sm"><canvas id="chSegVol"></canvas></div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>Cadência de postagem · posts por dia</h3>
+    <div class="h-sub">Quantos conteúdos foram publicados a cada dia ao longo do período</div>
+    <div class="chart-box"><canvas id="chDaily"></canvas></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Distribuição de frequência diária</h3><div class="h-sub">Em quantos dias houve 1, 2, 3 ou mais posts</div><div class="themebar" id="distbar"></div></div>
+    <div class="card"><h3>Leitura da cadência</h3><div class="h-sub">Postar mais está trazendo mais seguidor?</div>
+      <ul class="wins" id="cadWins"></ul>
+    </div>
+  </div>
+
+  <div class="conc" id="cadConc" style="margin-top:18px"></div>
+  </div>
+
+  <div class="view" id="v-met">
+  <div class="card">
+    <h3>Métricas por publicação · <span id="mHeadCount"></span> posts</h3>
+    <div class="h-sub">Clique nos cabeçalhos para ordenar. Filtre por formato ou busque no texto.</div>
+    <div class="tbar" style="margin-bottom:14px">
+      <span style="font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:600">Período:</span>
+      <div class="seg-filter" id="mesFilterMet" style="flex-wrap:wrap"></div>
+      <span class="dsep">ou intervalo:</span>
+      <input type="date" class="dinp d-from" aria-label="data inicial">
+      <span class="dsep">até</span>
+      <input type="date" class="dinp d-to" aria-label="data final">
+      <button class="chip d-clear" type="button">limpar datas</button>
+    </div>
+    <div class="tbar">
+      <div class="seg-filter" id="fmtFilter">
+        <button class="chip active" data-f="todos">Todos</button>
+        <button class="chip" data-f="Reels">Reels</button>
+        <button class="chip" data-f="Imagem">Imagem</button>
+        <button class="chip" data-f="Carrossel">Carrossel</button>
+      </div>
+      <input class="search" id="search" type="text" placeholder="Buscar no conteúdo...">
+      <span class="count" id="rowCount"></span>
+    </div>
+    <div class="tscroll">
+    <table class="mtable">
+      <thead><tr>
+        <th data-s="ts">Data</th>
+        <th data-s="tipo">Formato</th>
+        <th class="txt-col">Conteúdo</th>
+        <th data-s="alcance" class="r">Alcance</th>
+        <th data-s="views" class="r">Views</th>
+        <th data-s="curtidas" class="r">Curt.</th>
+        <th data-s="coment" class="r">Com.</th>
+        <th data-s="compart" class="r">Comp.</th>
+        <th data-s="salv" class="r">Salv.</th>
+        <th data-s="seg" class="r">Seg.</th>
+        <th data-s="txseg" class="r">Tx.seg%</th>
+        <th data-s="er" class="r">Eng.%</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="mbody"></tbody>
+    </table>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot"><b>keepads</b> · Análise de conteúdo orgânico, base para os próximos passos de crescimento</div>
+</div>
+
+<script>
+const D = {"meta": {"cliente": "Hotel Fazenda St. Robert", "handle": "@hotelfazendastrobert", "posicionamento": "O hotel fazenda mais divertido para famílias", "periodo": "Jan/2026 a Jul/2026", "dmin": "2026-01-02", "dmax": "2026-07-20", "n_posts": 115, "n_meses": 7}, "totals": {"posts": 115, "alcance": 4114948, "views": 7456038, "curtidas": 51744, "coment": 2371, "compart": 8515, "salv": 3920, "seg": 22631, "er": 1.62, "alcance_med": 35782}, "monthly": [{"label": "Jan/26", "key": "2026-01", "posts": 11, "alcance": 310832, "curtidas": 4963, "views": 501089, "eng": 6519, "seg": 3535, "er": 2.1}, {"label": "Fev/26", "key": "2026-02", "posts": 7, "alcance": 81671, "curtidas": 833, "views": 127904, "eng": 980, "seg": 16, "er": 1.2}, {"label": "Mar/26", "key": "2026-03", "posts": 5, "alcance": 137151, "curtidas": 4319, "views": 287344, "eng": 5455, "seg": 117, "er": 3.98}, {"label": "Abr/26", "key": "2026-04", "posts": 27, "alcance": 1223128, "curtidas": 24073, "views": 2284336, "eng": 31108, "seg": 16105, "er": 2.54}, {"label": "Mai/26", "key": "2026-05", "posts": 23, "alcance": 973962, "curtidas": 9384, "views": 1965426, "eng": 12094, "seg": 2501, "er": 1.24}, {"label": "Jun/26", "key": "2026-06", "posts": 25, "alcance": 957668, "curtidas": 5265, "views": 1715629, "eng": 6569, "seg": 235, "er": 0.69}, {"label": "Jul/26", "key": "2026-07", "posts": 17, "alcance": 430536, "curtidas": 2907, "views": 574310, "eng": 3825, "seg": 122, "er": 0.89}], "months": [{"key": "2026-01", "label": "Jan/26"}, {"key": "2026-02", "label": "Fev/26"}, {"key": "2026-03", "label": "Mar/26"}, {"key": "2026-04", "label": "Abr/26"}, {"key": "2026-05", "label": "Mai/26"}, {"key": "2026-06", "label": "Jun/26"}, {"key": "2026-07", "label": "Jul/26"}], "comp": [{"label": "Jan/26", "key": "2026-01", "posts": 11, "active_days": 11, "ppd": 1.0, "alcance": 310832, "alc_med": 28257, "views": 501089, "seg": 3535, "seg_med": 321, "tx_seg": 1.137, "eng": 6519, "er": 2.1, "d_posts": null, "d_alcance": null, "d_seg": null, "d_ppd": null, "d_txseg": null, "d_er": null}, {"label": "Fev/26", "key": "2026-02", "posts": 7, "active_days": 5, "ppd": 1.4, "alcance": 81671, "alc_med": 11667, "views": 127904, "seg": 16, "seg_med": 2, "tx_seg": 0.02, "eng": 980, "er": 1.2, "d_posts": -36, "d_alcance": -74, "d_seg": -100, "d_ppd": 40, "d_txseg": -98, "d_er": -0.9}, {"label": "Mar/26", "key": "2026-03", "posts": 5, "active_days": 5, "ppd": 1.0, "alcance": 137151, "alc_med": 27430, "views": 287344, "seg": 117, "seg_med": 23, "tx_seg": 0.085, "eng": 5455, "er": 3.98, "d_posts": -29, "d_alcance": 68, "d_seg": 631, "d_ppd": -29, "d_txseg": 325, "d_er": 2.78}, {"label": "Abr/26", "key": "2026-04", "posts": 27, "active_days": 19, "ppd": 1.42, "alcance": 1223128, "alc_med": 45301, "views": 2284336, "seg": 16105, "seg_med": 596, "tx_seg": 1.317, "eng": 31108, "er": 2.54, "d_posts": 440, "d_alcance": 792, "d_seg": 13665, "d_ppd": 42, "d_txseg": 1449, "d_er": -1.44}, {"label": "Mai/26", "key": "2026-05", "posts": 23, "active_days": 23, "ppd": 1.0, "alcance": 973962, "alc_med": 42346, "views": 1965426, "seg": 2501, "seg_med": 108, "tx_seg": 0.257, "eng": 12094, "er": 1.24, "d_posts": -15, "d_alcance": -20, "d_seg": -84, "d_ppd": -30, "d_txseg": -80, "d_er": -1.3}, {"label": "Jun/26", "key": "2026-06", "posts": 25, "active_days": 24, "ppd": 1.04, "alcance": 957668, "alc_med": 38306, "views": 1715629, "seg": 235, "seg_med": 9, "tx_seg": 0.025, "eng": 6569, "er": 0.69, "d_posts": 9, "d_alcance": -2, "d_seg": -91, "d_ppd": 4, "d_txseg": -90, "d_er": -0.55}, {"label": "Jul/26", "key": "2026-07", "posts": 17, "active_days": 17, "ppd": 1.0, "alcance": 430536, "alc_med": 25325, "views": 574310, "seg": 122, "seg_med": 7, "tx_seg": 0.028, "eng": 3825, "er": 0.89, "d_posts": -32, "d_alcance": -55, "d_seg": -48, "d_ppd": -4, "d_txseg": 12, "d_er": 0.2}], "cadence": {"total_posts": 115, "active_days": 104, "span_days": 200, "ppd_active": 1.11, "ppd_span": 0.57, "max_day": "14/04/26", "max_day_count": 3, "daily": [{"date": "02/01/26", "d": "2026-01-02", "mkey": "2026-01", "count": 1}, {"date": "04/01/26", "d": "2026-01-04", "mkey": "2026-01", "count": 1}, {"date": "05/01/26", "d": "2026-01-05", "mkey": "2026-01", "count": 1}, {"date": "06/01/26", "d": "2026-01-06", "mkey": "2026-01", "count": 1}, {"date": "09/01/26", "d": "2026-01-09", "mkey": "2026-01", "count": 1}, {"date": "16/01/26", "d": "2026-01-16", "mkey": "2026-01", "count": 1}, {"date": "17/01/26", "d": "2026-01-17", "mkey": "2026-01", "count": 1}, {"date": "19/01/26", "d": "2026-01-19", "mkey": "2026-01", "count": 1}, {"date": "21/01/26", "d": "2026-01-21", "mkey": "2026-01", "count": 1}, {"date": "26/01/26", "d": "2026-01-26", "mkey": "2026-01", "count": 1}, {"date": "31/01/26", "d": "2026-01-31", "mkey": "2026-01", "count": 1}, {"date": "10/02/26", "d": "2026-02-10", "mkey": "2026-02", "count": 2}, {"date": "11/02/26", "d": "2026-02-11", "mkey": "2026-02", "count": 1}, {"date": "17/02/26", "d": "2026-02-17", "mkey": "2026-02", "count": 1}, {"date": "23/02/26", "d": "2026-02-23", "mkey": "2026-02", "count": 1}, {"date": "24/02/26", "d": "2026-02-24", "mkey": "2026-02", "count": 2}, {"date": "03/03/26", "d": "2026-03-03", "mkey": "2026-03", "count": 1}, {"date": "10/03/26", "d": "2026-03-10", "mkey": "2026-03", "count": 1}, {"date": "12/03/26", "d": "2026-03-12", "mkey": "2026-03", "count": 1}, {"date": "13/03/26", "d": "2026-03-13", "mkey": "2026-03", "count": 1}, {"date": "31/03/26", "d": "2026-03-31", "mkey": "2026-03", "count": 1}, {"date": "01/04/26", "d": "2026-04-01", "mkey": "2026-04", "count": 2}, {"date": "02/04/26", "d": "2026-04-02", "mkey": "2026-04", "count": 2}, {"date": "04/04/26", "d": "2026-04-04", "mkey": "2026-04", "count": 2}, {"date": "05/04/26", "d": "2026-04-05", "mkey": "2026-04", "count": 1}, {"date": "06/04/26", "d": "2026-04-06", "mkey": "2026-04", "count": 1}, {"date": "11/04/26", "d": "2026-04-11", "mkey": "2026-04", "count": 2}, {"date": "13/04/26", "d": "2026-04-13", "mkey": "2026-04", "count": 1}, {"date": "14/04/26", "d": "2026-04-14", "mkey": "2026-04", "count": 3}, {"date": "15/04/26", "d": "2026-04-15", "mkey": "2026-04", "count": 1}, {"date": "17/04/26", "d": "2026-04-17", "mkey": "2026-04", "count": 2}, {"date": "20/04/26", "d": "2026-04-20", "mkey": "2026-04", "count": 1}, {"date": "22/04/26", "d": "2026-04-22", "mkey": "2026-04", "count": 2}, {"date": "23/04/26", "d": "2026-04-23", "mkey": "2026-04", "count": 1}, {"date": "24/04/26", "d": "2026-04-24", "mkey": "2026-04", "count": 1}, {"date": "26/04/26", "d": "2026-04-26", "mkey": "2026-04", "count": 1}, {"date": "27/04/26", "d": "2026-04-27", "mkey": "2026-04", "count": 1}, {"date": "28/04/26", "d": "2026-04-28", "mkey": "2026-04", "count": 1}, {"date": "29/04/26", "d": "2026-04-29", "mkey": "2026-04", "count": 1}, {"date": "30/04/26", "d": "2026-04-30", "mkey": "2026-04", "count": 1}, {"date": "01/05/26", "d": "2026-05-01", "mkey": "2026-05", "count": 1}, {"date": "02/05/26", "d": "2026-05-02", "mkey": "2026-05", "count": 1}, {"date": "04/05/26", "d": "2026-05-04", "mkey": "2026-05", "count": 1}, {"date": "05/05/26", "d": "2026-05-05", "mkey": "2026-05", "count": 1}, {"date": "06/05/26", "d": "2026-05-06", "mkey": "2026-05", "count": 1}, {"date": "07/05/26", "d": "2026-05-07", "mkey": "2026-05", "count": 1}, {"date": "08/05/26", "d": "2026-05-08", "mkey": "2026-05", "count": 1}, {"date": "09/05/26", "d": "2026-05-09", "mkey": "2026-05", "count": 1}, {"date": "10/05/26", "d": "2026-05-10", "mkey": "2026-05", "count": 1}, {"date": "11/05/26", "d": "2026-05-11", "mkey": "2026-05", "count": 1}, {"date": "12/05/26", "d": "2026-05-12", "mkey": "2026-05", "count": 1}, {"date": "13/05/26", "d": "2026-05-13", "mkey": "2026-05", "count": 1}, {"date": "14/05/26", "d": "2026-05-14", "mkey": "2026-05", "count": 1}, {"date": "15/05/26", "d": "2026-05-15", "mkey": "2026-05", "count": 1}, {"date": "17/05/26", "d": "2026-05-17", "mkey": "2026-05", "count": 1}, {"date": "18/05/26", "d": "2026-05-18", "mkey": "2026-05", "count": 1}, {"date": "20/05/26", "d": "2026-05-20", "mkey": "2026-05", "count": 1}, {"date": "21/05/26", "d": "2026-05-21", "mkey": "2026-05", "count": 1}, {"date": "22/05/26", "d": "2026-05-22", "mkey": "2026-05", "count": 1}, {"date": "24/05/26", "d": "2026-05-24", "mkey": "2026-05", "count": 1}, {"date": "25/05/26", "d": "2026-05-25", "mkey": "2026-05", "count": 1}, {"date": "26/05/26", "d": "2026-05-26", "mkey": "2026-05", "count": 1}, {"date": "27/05/26", "d": "2026-05-27", "mkey": "2026-05", "count": 1}, {"date": "01/06/26", "d": "2026-06-01", "mkey": "2026-06", "count": 1}, {"date": "03/06/26", "d": "2026-06-03", "mkey": "2026-06", "count": 1}, {"date": "04/06/26", "d": "2026-06-04", "mkey": "2026-06", "count": 1}, {"date": "05/06/26", "d": "2026-06-05", "mkey": "2026-06", "count": 1}, {"date": "06/06/26", "d": "2026-06-06", "mkey": "2026-06", "count": 1}, {"date": "07/06/26", "d": "2026-06-07", "mkey": "2026-06", "count": 1}, {"date": "09/06/26", "d": "2026-06-09", "mkey": "2026-06", "count": 1}, {"date": "10/06/26", "d": "2026-06-10", "mkey": "2026-06", "count": 1}, {"date": "11/06/26", "d": "2026-06-11", "mkey": "2026-06", "count": 1}, {"date": "13/06/26", "d": "2026-06-13", "mkey": "2026-06", "count": 1}, {"date": "14/06/26", "d": "2026-06-14", "mkey": "2026-06", "count": 1}, {"date": "16/06/26", "d": "2026-06-16", "mkey": "2026-06", "count": 1}, {"date": "17/06/26", "d": "2026-06-17", "mkey": "2026-06", "count": 1}, {"date": "20/06/26", "d": "2026-06-20", "mkey": "2026-06", "count": 2}, {"date": "21/06/26", "d": "2026-06-21", "mkey": "2026-06", "count": 1}, {"date": "22/06/26", "d": "2026-06-22", "mkey": "2026-06", "count": 1}, {"date": "23/06/26", "d": "2026-06-23", "mkey": "2026-06", "count": 1}, {"date": "24/06/26", "d": "2026-06-24", "mkey": "2026-06", "count": 1}, {"date": "25/06/26", "d": "2026-06-25", "mkey": "2026-06", "count": 1}, {"date": "26/06/26", "d": "2026-06-26", "mkey": "2026-06", "count": 1}, {"date": "27/06/26", "d": "2026-06-27", "mkey": "2026-06", "count": 1}, {"date": "28/06/26", "d": "2026-06-28", "mkey": "2026-06", "count": 1}, {"date": "29/06/26", "d": "2026-06-29", "mkey": "2026-06", "count": 1}, {"date": "30/06/26", "d": "2026-06-30", "mkey": "2026-06", "count": 1}, {"date": "02/07/26", "d": "2026-07-02", "mkey": "2026-07", "count": 1}, {"date": "03/07/26", "d": "2026-07-03", "mkey": "2026-07", "count": 1}, {"date": "04/07/26", "d": "2026-07-04", "mkey": "2026-07", "count": 1}, {"date": "05/07/26", "d": "2026-07-05", "mkey": "2026-07", "count": 1}, {"date": "07/07/26", "d": "2026-07-07", "mkey": "2026-07", "count": 1}, {"date": "08/07/26", "d": "2026-07-08", "mkey": "2026-07", "count": 1}, {"date": "09/07/26", "d": "2026-07-09", "mkey": "2026-07", "count": 1}, {"date": "10/07/26", "d": "2026-07-10", "mkey": "2026-07", "count": 1}, {"date": "11/07/26", "d": "2026-07-11", "mkey": "2026-07", "count": 1}, {"date": "12/07/26", "d": "2026-07-12", "mkey": "2026-07", "count": 1}, {"date": "14/07/26", "d": "2026-07-14", "mkey": "2026-07", "count": 1}, {"date": "15/07/26", "d": "2026-07-15", "mkey": "2026-07", "count": 1}, {"date": "16/07/26", "d": "2026-07-16", "mkey": "2026-07", "count": 1}, {"date": "17/07/26", "d": "2026-07-17", "mkey": "2026-07", "count": 1}, {"date": "18/07/26", "d": "2026-07-18", "mkey": "2026-07", "count": 1}, {"date": "19/07/26", "d": "2026-07-19", "mkey": "2026-07", "count": 1}, {"date": "20/07/26", "d": "2026-07-20", "mkey": "2026-07", "count": 1}], "dist": [{"faixa": "1 post/dia", "dias": 94}, {"faixa": "2 posts/dia", "dias": 9}, {"faixa": "3 posts/dia", "dias": 1}, {"faixa": "4+ posts/dia", "dias": 0}], "corr": 0.54, "mais_ppd": {"label": "Abr/26", "ppd": 1.42}, "mais_seg": {"label": "Abr/26", "seg": 16105}, "mais_seg_med": {"label": "Abr/26", "seg_med": 596}, "mais_tx": {"label": "Abr/26", "tx": 1.317}, "tx_geral": 0.55}, "allposts": [{"data": "20/07/26", "ts": 1784531340, "d": "2026-07-20", "tipo": "Reels", "desc": "No Hotel ST. Robert, amizade também é sinônimo de bons momentos. 💙  Neste Dia do Amigo, de", "mes": "2026-07", "alcance": 7352, "views": 10313, "curtidas": 111, "coment": 1, "compart": 7, "salv": 2, "seg": 3, "er": 1.65, "txseg": 0.041, "link": "https://www.instagram.com/reel/DbBHtmog3Q5/"}, {"data": "19/07/26", "ts": 1784454300, "d": "2026-07-19", "tipo": "Carrossel", "desc": "No St. Robert, as crianças vivem momentos inesquecíveis enquanto os adultos aproveitam par", "mes": "2026-07", "alcance": 9732, "views": 19897, "curtidas": 125, "coment": 1, "compart": 6, "salv": 9, "seg": 2, "er": 1.45, "txseg": 0.021, "link": "https://www.instagram.com/p/Da-01pjAJUI/"}, {"data": "18/07/26", "ts": 1784370780, "d": "2026-07-18", "tipo": "Reels", "desc": "Em meio à correria do dia a dia, a gente acaba adiando aquilo que realmente importa: estar", "mes": "2026-07", "alcance": 4425, "views": 5715, "curtidas": 85, "coment": 0, "compart": 8, "salv": 12, "seg": 3, "er": 2.37, "txseg": 0.068, "link": "https://www.instagram.com/reel/Da8VYzMxZsn/"}, {"data": "17/07/26", "ts": 1784262660, "d": "2026-07-17", "tipo": "Reels", "desc": "A infância passa rápido. E, no meio da correria do dia a dia, são esses pequenos momentos ", "mes": "2026-07", "alcance": 7288, "views": 10263, "curtidas": 219, "coment": 22, "compart": 29, "salv": 20, "seg": 7, "er": 3.98, "txseg": 0.096, "link": "https://www.instagram.com/reel/Da5HLd1Rk9c/"}, {"data": "16/07/26", "ts": 1784188500, "d": "2026-07-16", "tipo": "Reels", "desc": "Você não precisa de sol para viver momentos inesquecíveis.  No St. Robert, a diversão acon", "mes": "2026-07", "alcance": 6434, "views": 8618, "curtidas": 90, "coment": 0, "compart": 34, "salv": 17, "seg": 3, "er": 2.19, "txseg": 0.047, "link": "https://www.instagram.com/reel/Da25yIWA0zf/"}, {"data": "15/07/26", "ts": 1784109960, "d": "2026-07-15", "tipo": "Reels", "desc": "Nem sempre uma viagem é lembrada pelo lugar. Às vezes, ela é lembrada pelas histórias que ", "mes": "2026-07", "alcance": 6534, "views": 8395, "curtidas": 132, "coment": 2, "compart": 34, "salv": 13, "seg": 6, "er": 2.77, "txseg": 0.092, "link": "https://www.instagram.com/reel/Da0j-Z2RYOJ/"}, {"data": "14/07/26", "ts": 1784022720, "d": "2026-07-14", "tipo": "Reels", "desc": "Cada família vive o St. Robert de um jeito diferente! 💚  Tem quem venha pela aventura, que", "mes": "2026-07", "alcance": 5554, "views": 7127, "curtidas": 40, "coment": 2, "compart": 5, "salv": 2, "seg": 5, "er": 0.88, "txseg": 0.09, "link": "https://www.instagram.com/reel/Dax9jKux4vS/"}, {"data": "12/07/26", "ts": 1783836000, "d": "2026-07-12", "tipo": "Carrossel", "desc": "Viajar com crianças fica muito mais leve quando o lugar escolhido pensa no conforto de tod", "mes": "2026-07", "alcance": 6813, "views": 13870, "curtidas": 115, "coment": 2, "compart": 12, "salv": 13, "seg": 3, "er": 2.08, "txseg": 0.044, "link": "https://www.instagram.com/p/DasZdlXEXFM/"}, {"data": "11/07/26", "ts": 1783751820, "d": "2026-07-11", "tipo": "Reels", "desc": "Temos um convite especial para você: venha se hospedar com a gente e viver um Arraiá pra l", "mes": "2026-07", "alcance": 82319, "views": 104344, "curtidas": 137, "coment": 7, "compart": 26, "salv": 14, "seg": 8, "er": 0.22, "txseg": 0.01, "link": "https://www.instagram.com/reel/Dap40tvxCQ-/"}, {"data": "10/07/26", "ts": 1783673820, "d": "2026-07-10", "tipo": "Reels", "desc": "Crianças felizes, pais tranquilos e aquela viagem que todo mundo aproveita! 💚  Essa é a es", "mes": "2026-07", "alcance": 76661, "views": 95287, "curtidas": 153, "coment": 4, "compart": 27, "salv": 5, "seg": 11, "er": 0.25, "txseg": 0.014, "link": "https://www.instagram.com/reel/DankBNIAPOT/"}, {"data": "09/07/26", "ts": 1783596480, "d": "2026-07-09", "tipo": "Carrossel", "desc": "As férias merecem um lugar que une conforto, tranquilidade e momentos inesquecíveis.  No S", "mes": "2026-07", "alcance": 25256, "views": 55683, "curtidas": 776, "coment": 36, "compart": 94, "salv": 46, "seg": 6, "er": 3.77, "txseg": 0.024, "link": "https://www.instagram.com/p/DalQneaFErX/"}, {"data": "08/07/26", "ts": 1783506600, "d": "2026-07-08", "tipo": "Reels", "desc": "Quem escolhe o passeio a cavalo leva muito mais do que um passeio na bagagem..  Leva a tra", "mes": "2026-07", "alcance": 83104, "views": 99955, "curtidas": 100, "coment": 0, "compart": 17, "salv": 12, "seg": 13, "er": 0.16, "txseg": 0.016, "link": "https://www.instagram.com/reel/DailMjIO_w_/"}, {"data": "07/07/26", "ts": 1783416300, "d": "2026-07-07", "tipo": "Reels", "desc": "Se diversão tivesse endereço, ela certamente passaria pela Baía dos Piratas! 🏴‍☠️✨  Um esp", "mes": "2026-07", "alcance": 80370, "views": 97763, "curtidas": 178, "coment": 3, "compart": 42, "salv": 15, "seg": 14, "er": 0.3, "txseg": 0.017, "link": "https://www.instagram.com/reel/Daf4w_4g-fO/"}, {"data": "05/07/26", "ts": 1783229280, "d": "2026-07-05", "tipo": "Reels", "desc": "No meio da correria, a gente acaba se acostumando com o barulho das notificações, do trâns", "mes": "2026-07", "alcance": 6216, "views": 8105, "curtidas": 150, "coment": 5, "compart": 67, "salv": 34, "seg": 14, "er": 4.12, "txseg": 0.225, "link": "https://www.instagram.com/reel/DaaTw9GxAow/"}, {"data": "04/07/26", "ts": 1783137180, "d": "2026-07-04", "tipo": "Reels", "desc": "Toda experiência começa muito antes da sua chegada!!  Começa nas mãos que arrumam, limpam,", "mes": "2026-07", "alcance": 5411, "views": 7136, "curtidas": 135, "coment": 6, "compart": 13, "salv": 9, "seg": 4, "er": 3.01, "txseg": 0.074, "link": "https://www.instagram.com/reel/DaXkj-ER3RL/"}, {"data": "03/07/26", "ts": 1783071840, "d": "2026-07-03", "tipo": "Reels", "desc": "Cada família vive o St. Robert de um jeito diferente! 💚  Tem quem venha pela aventura, que", "mes": "2026-07", "alcance": 5940, "views": 7677, "curtidas": 206, "coment": 6, "compart": 64, "salv": 21, "seg": 3, "er": 5.0, "txseg": 0.051, "link": "https://www.instagram.com/reel/DaVn3NrBHhF/"}, {"data": "02/07/26", "ts": 1782980820, "d": "2026-07-02", "tipo": "Reels", "desc": "As férias ficam ainda melhores no St Robert.  Aqui, as crianças encontram um espaço prepar", "mes": "2026-07", "alcance": 11127, "views": 14162, "curtidas": 155, "coment": 6, "compart": 61, "salv": 25, "seg": 17, "er": 2.22, "txseg": 0.153, "link": "https://www.instagram.com/reel/DaS6S_eAVzr/"}, {"data": "30/06/26", "ts": 1782815880, "d": "2026-06-30", "tipo": "Imagem", "desc": "🌿 Férias de julho merecem ser vividas de um jeito especial!  De 06 a 10 de julho, aproveit", "mes": "2026-06", "alcance": 7911, "views": 12776, "curtidas": 61, "coment": 0, "compart": 22, "salv": 22, "seg": 8, "er": 1.33, "txseg": 0.101, "link": "https://www.instagram.com/p/DaN_tWHhhdf/"}, {"data": "29/06/26", "ts": 1782713280, "d": "2026-06-29", "tipo": "Reels", "desc": "Quem conhece o St Robert sabe: aqui o contato com a natureza faz parte da experiência.  A ", "mes": "2026-06", "alcance": 6554, "views": 8548, "curtidas": 63, "coment": 1, "compart": 11, "salv": 8, "seg": 6, "er": 1.27, "txseg": 0.092, "link": "https://www.instagram.com/reel/DaK8BmhgMBZ/"}, {"data": "28/06/26", "ts": 1782621360, "d": "2026-06-28", "tipo": "Reels", "desc": "Domingo pede calma, aconchego e aqueles momentos que fazem a gente desacelerar. ☕🔥  Com o ", "mes": "2026-06", "alcance": 7491, "views": 9458, "curtidas": 168, "coment": 6, "compart": 19, "salv": 11, "seg": 6, "er": 2.72, "txseg": 0.08, "link": "https://www.instagram.com/reel/DaIMhIORH4K/"}, {"data": "27/06/26", "ts": 1782548220, "d": "2026-06-27", "tipo": "Reels", "desc": "As férias de julho estão chegando… e você já sabe qual vai ser o destino da diversão da fa", "mes": "2026-06", "alcance": 7262, "views": 8949, "curtidas": 73, "coment": 6, "compart": 25, "salv": 20, "seg": 5, "er": 1.71, "txseg": 0.069, "link": "https://www.instagram.com/reel/DaGBMJSgDET/"}, {"data": "26/06/26", "ts": 1782468300, "d": "2026-06-26", "tipo": "Reels", "desc": "Às vezes, tudo o que a gente precisa é colocar o celular no modo avião e viver o que realm", "mes": "2026-06", "alcance": 6560, "views": 7914, "curtidas": 121, "coment": 8, "compart": 44, "salv": 14, "seg": 6, "er": 2.85, "txseg": 0.091, "link": "https://www.instagram.com/reel/DaDoqX6gF-y/"}, {"data": "25/06/26", "ts": 1782368040, "d": "2026-06-25", "tipo": "Reels", "desc": "Existe um lugar no St. Robert onde a aventura toma conta… ☠️🌊  Prepare-se para explorar, s", "mes": "2026-06", "alcance": 11278, "views": 15109, "curtidas": 221, "coment": 10, "compart": 115, "salv": 47, "seg": 15, "er": 3.48, "txseg": 0.133, "link": "https://www.instagram.com/reel/DaApT1lAsUy/"}, {"data": "24/06/26", "ts": 1782294180, "d": "2026-06-24", "tipo": "Reels", "desc": "Temos um convite especial para você: venha se hospedar com a gente e viver um Arraiá pra l", "mes": "2026-06", "alcance": 7099, "views": 9648, "curtidas": 119, "coment": 6, "compart": 28, "salv": 5, "seg": 6, "er": 2.23, "txseg": 0.085, "link": "https://www.instagram.com/reel/DZ-cokhg7VB/"}, {"data": "23/06/26", "ts": 1782217440, "d": "2026-06-23", "tipo": "Reels", "desc": "Mais do que um queijo, uma experiência feita aqui dentro do St. Robert! 🧀🌿  Da ordenha à p", "mes": "2026-06", "alcance": 7113, "views": 8102, "curtidas": 127, "coment": 10, "compart": 13, "salv": 5, "seg": 1, "er": 2.18, "txseg": 0.014, "link": "https://www.instagram.com/reel/DZ8KN-Ph5Ri/"}, {"data": "22/06/26", "ts": 1782109320, "d": "2026-06-22", "tipo": "Reels", "desc": "Tem novidade por aí… 👀  Vocês estão preparados?  A gente ainda não pode contar tudo, mas u", "mes": "2026-06", "alcance": 10925, "views": 17739, "curtidas": 319, "coment": 15, "compart": 45, "salv": 17, "seg": 14, "er": 3.62, "txseg": 0.128, "link": "https://www.instagram.com/reel/DZ48AayAR3j/"}, {"data": "21/06/26", "ts": 1782033060, "d": "2026-06-21", "tipo": "Reels", "desc": "JULHO ESTÁ CHEGANDO… E AS FÉRIAS TAMBÉM!   Se você está procurando um lugar para desaceler", "mes": "2026-06", "alcance": 9052, "views": 12247, "curtidas": 201, "coment": 15, "compart": 70, "salv": 33, "seg": 18, "er": 3.52, "txseg": 0.199, "link": "https://www.instagram.com/reel/DZ2qbNhAF3-/"}, {"data": "20/06/26", "ts": 1781961180, "d": "2026-06-20", "tipo": "Carrossel", "desc": "Tem lugares que você visita. E tem lugares que você vive.  No St. Robert, cada amanhecer t", "mes": "2026-06", "alcance": 6937, "views": 14268, "curtidas": 125, "coment": 6, "compart": 8, "salv": 13, "seg": 3, "er": 2.19, "txseg": 0.043, "link": "https://www.instagram.com/p/DZ0hopzFB4o/"}, {"data": "20/06/26", "ts": 1781929560, "d": "2026-06-20", "tipo": "Reels", "desc": "Tem experiências que a gente não esquece. 🐮🌿  Na nossa fazendinha, cada encontro vira uma ", "mes": "2026-06", "alcance": 6386, "views": 7678, "curtidas": 193, "coment": 6, "compart": 24, "salv": 5, "seg": 3, "er": 3.57, "txseg": 0.047, "link": "https://www.instagram.com/reel/DZzlKs6x3bo/"}, {"data": "17/06/26", "ts": 1781707260, "d": "2026-06-17", "tipo": "Carrossel", "desc": "Quem disse que você precisa esperar as férias para viver momentos inesquecíveis?  Um final", "mes": "2026-06", "alcance": 5558, "views": 11074, "curtidas": 119, "coment": 4, "compart": 21, "salv": 11, "seg": 1, "er": 2.79, "txseg": 0.018, "link": "https://www.instagram.com/p/DZs9Pv5EZUv/"}, {"data": "16/06/26", "ts": 1781619900, "d": "2026-06-16", "tipo": "Reels", "desc": "Friozinho combina com quê? ☕🤎  Nada melhor do que uma pausa para um café quentinho, um amb", "mes": "2026-06", "alcance": 6235, "views": 8121, "curtidas": 122, "coment": 8, "compart": 19, "salv": 9, "seg": 2, "er": 2.53, "txseg": 0.032, "link": "https://www.instagram.com/reel/DZqWlsBxhFH/"}, {"data": "14/06/26", "ts": 1781423760, "d": "2026-06-14", "tipo": "Reels", "desc": "O tempo passa mais rápido do que a gente imagina… Por isso, aproveitar cada fase, cada des", "mes": "2026-06", "alcance": 181579, "views": 340851, "curtidas": 878, "coment": 2, "compart": 62, "salv": 33, "seg": 15, "er": 0.54, "txseg": 0.008, "link": "https://www.instagram.com/reel/DZkgYLPAv6s/"}, {"data": "13/06/26", "ts": 1781346120, "d": "2026-06-13", "tipo": "Reels", "desc": "A missão Hexa foi oficialmente ativada por aqui! 🇧🇷  O check list da torcida St. Robert já", "mes": "2026-06", "alcance": 181767, "views": 343320, "curtidas": 179, "coment": 3, "compart": 15, "salv": 3, "seg": 17, "er": 0.11, "txseg": 0.009, "link": "https://www.instagram.com/reel/DZiMOZ-Ryid/"}, {"data": "11/06/26", "ts": 1781194800, "d": "2026-06-11", "tipo": "Carrossel", "desc": "Tem coisas que a família não esquece.  Acordar sem despertador e ouvir apenas o canto dos ", "mes": "2026-06", "alcance": 10851, "views": 20205, "curtidas": 93, "coment": 5, "compart": 7, "salv": 9, "seg": 2, "er": 1.05, "txseg": 0.018, "link": "https://www.instagram.com/p/DZdr2EGAGB1/"}, {"data": "10/06/26", "ts": 1781087040, "d": "2026-06-10", "tipo": "Imagem", "desc": "Tem dias que tudo o que a gente precisa é desacelerar um pouco… ☕✨  Um cafézinho, um lugar", "mes": "2026-06", "alcance": 8924, "views": 14360, "curtidas": 98, "coment": 0, "compart": 5, "salv": 5, "seg": 7, "er": 1.21, "txseg": 0.078, "link": "https://www.instagram.com/p/DZaeMHKu3nG/"}, {"data": "09/06/26", "ts": 1781005560, "d": "2026-06-09", "tipo": "Carrossel", "desc": "Se você procura um lugar para descansar, se divertir e viver momentos especiais em família", "mes": "2026-06", "alcance": 8097, "views": 15260, "curtidas": 114, "coment": 1, "compart": 23, "salv": 24, "seg": 5, "er": 2.0, "txseg": 0.062, "link": "https://www.instagram.com/p/DZYC27elPo8/"}, {"data": "07/06/26", "ts": 1780834140, "d": "2026-06-07", "tipo": "Carrossel", "desc": "Se você procura um lugar para descansar, se divertir e viver momentos especiais em família", "mes": "2026-06", "alcance": 7201, "views": 14091, "curtidas": 84, "coment": 3, "compart": 16, "salv": 9, "seg": 4, "er": 1.56, "txseg": 0.056, "link": "https://www.instagram.com/p/DZS73lwFIq_/"}, {"data": "06/06/26", "ts": 1780742400, "d": "2026-06-06", "tipo": "Carrossel", "desc": "📞 Alô? É do Hotel Fazenda St. Robert!  Temos um convite especial para você: venha se hospe", "mes": "2026-06", "alcance": 8108, "views": 18133, "curtidas": 139, "coment": 18, "compart": 6, "salv": 5, "seg": 3, "er": 2.07, "txseg": 0.037, "link": "https://www.instagram.com/p/DZQM_9kkQlv/"}, {"data": "05/06/26", "ts": 1780662300, "d": "2026-06-05", "tipo": "Reels", "desc": "Por trás de cada estadia existe um time inteiro jogando junto. Do atendimento à manutenção", "mes": "2026-06", "alcance": 244332, "views": 424374, "curtidas": 682, "coment": 43, "compart": 43, "salv": 9, "seg": 69, "er": 0.32, "txseg": 0.028, "link": "https://www.instagram.com/reel/DZN0BH9JKrR/"}, {"data": "04/06/26", "ts": 1780554780, "d": "2026-06-04", "tipo": "Reels", "desc": "Quando você chega ao St. Robert, vê os sorrisos, as experiências, a diversão e os momentos", "mes": "2026-06", "alcance": 182081, "views": 342253, "curtidas": 607, "coment": 45, "compart": 34, "salv": 15, "seg": 16, "er": 0.38, "txseg": 0.009, "link": "https://www.instagram.com/reel/DZKmLZ_AEKq/"}, {"data": "03/06/26", "ts": 1780474320, "d": "2026-06-03", "tipo": "Reels", "desc": "Por trás de cada vídeo bonito, existe uma coleção de erros de gravação, risadas inesperada", "mes": "2026-06", "alcance": 10052, "views": 14876, "curtidas": 199, "coment": 21, "compart": 22, "salv": 16, "seg": 3, "er": 2.57, "txseg": 0.03, "link": "https://www.instagram.com/reel/DZINjCLgg1t/"}, {"data": "01/06/26", "ts": 1780336140, "d": "2026-06-01", "tipo": "Carrossel", "desc": "Nada nos deixa mais felizes do que saber que cada detalhe fez parte de momentos especiais.", "mes": "2026-06", "alcance": 8315, "views": 16275, "curtidas": 160, "coment": 11, "compart": 2, "salv": 4, "seg": 0, "er": 2.13, "txseg": 0.0, "link": "https://www.instagram.com/p/DZEGHUUAAwz/"}, {"data": "27/05/26", "ts": 1779875940, "d": "2026-05-27", "tipo": "Reels", "desc": "Alguns momentos simplesmente não deveriam passar rápido! 🌿✨  Em meio à rotina, compromisso", "mes": "2026-05", "alcance": 46979, "views": 68075, "curtidas": 401, "coment": 20, "compart": 68, "salv": 35, "seg": 336, "er": 1.12, "txseg": 0.715, "link": "https://www.instagram.com/reel/DY2YKk4gvEX/"}, {"data": "26/05/26", "ts": 1779782400, "d": "2026-05-26", "tipo": "Carrossel", "desc": "Mais do que uma hospedagem, um lugar para colecionar memórias e viver momentos inesquecíve", "mes": "2026-05", "alcance": 14833, "views": 28005, "curtidas": 218, "coment": 11, "compart": 62, "salv": 47, "seg": 3, "er": 2.28, "txseg": 0.02, "link": "https://www.instagram.com/p/DYzl1UPkR-d/"}, {"data": "25/05/26", "ts": 1779718080, "d": "2026-05-25", "tipo": "Carrossel", "desc": "Tem lugares que vão muito além da hospedagem…  O ST Robert é aquele cantinho perfeito pra ", "mes": "2026-05", "alcance": 12042, "views": 21490, "curtidas": 186, "coment": 8, "compart": 23, "salv": 21, "seg": 5, "er": 1.98, "txseg": 0.042, "link": "https://www.instagram.com/p/DYxrLkslI4X/"}, {"data": "24/05/26", "ts": 1779600480, "d": "2026-05-24", "tipo": "Reels", "desc": "Se o paraíso na terra existe, a gente tem quase certeza que ele fica na mesa de café da ma", "mes": "2026-05", "alcance": 14036, "views": 20181, "curtidas": 593, "coment": 34, "compart": 141, "salv": 44, "seg": 29, "er": 5.79, "txseg": 0.207, "link": "https://www.instagram.com/reel/DYuKmaXxdQ6/"}, {"data": "22/05/26", "ts": 1779438420, "d": "2026-05-22", "tipo": "Reels", "desc": "Tem cheiro de comida boa no ar, música animada, clima de alegria e aquele momento perfeito", "mes": "2026-05", "alcance": 15620, "views": 22777, "curtidas": 499, "coment": 31, "compart": 187, "salv": 21, "seg": 28, "er": 4.72, "txseg": 0.179, "link": "https://www.instagram.com/reel/DYpVo1IgqdN/"}, {"data": "21/05/26", "ts": 1779354780, "d": "2026-05-21", "tipo": "Reels", "desc": "Tem lugares que vão muito além da hospedagem…  O ST Robert é aquele cantinho perfeito pra ", "mes": "2026-05", "alcance": 14023, "views": 17855, "curtidas": 152, "coment": 9, "compart": 29, "salv": 17, "seg": 10, "er": 1.48, "txseg": 0.071, "link": "https://www.instagram.com/reel/DYm2LQmgmKA/"}, {"data": "20/05/26", "ts": 1779269220, "d": "2026-05-20", "tipo": "Carrossel", "desc": "No frio ou no calor… no St Robert a diversão continua!   Aqui você aproveita nossa piscina", "mes": "2026-05", "alcance": 17787, "views": 36059, "curtidas": 447, "coment": 22, "compart": 143, "salv": 43, "seg": 49, "er": 3.68, "txseg": 0.275, "link": "https://www.instagram.com/p/DYkTFpsgOtm/"}, {"data": "18/05/26", "ts": 1779113700, "d": "2026-05-18", "tipo": "Reels", "desc": "Quem pensa que hotel fazenda é só para crianças, se engana…   No Hotel St Robert, a experi", "mes": "2026-05", "alcance": 13247, "views": 16977, "curtidas": 319, "coment": 12, "compart": 146, "salv": 37, "seg": 33, "er": 3.88, "txseg": 0.249, "link": "https://www.instagram.com/reel/DYfqQOcgpEx/"}, {"data": "17/05/26", "ts": 1779004200, "d": "2026-05-17", "tipo": "Reels", "desc": "Você trocaria o barulho da cidade pelo som da fazenda?   No ST Robert, a pressa desacelera", "mes": "2026-05", "alcance": 9380, "views": 11807, "curtidas": 111, "coment": 10, "compart": 4, "salv": 4, "seg": 1, "er": 1.38, "txseg": 0.011, "link": "https://www.instagram.com/reel/DYcZeXBgxH6/"}, {"data": "15/05/26", "ts": 1778846700, "d": "2026-05-15", "tipo": "Reels", "desc": "Hoje daremos o play na nossa série especial: A Experiência St. Robert! ❤️  Nesse vídeo, vo", "mes": "2026-05", "alcance": 233508, "views": 434741, "curtidas": 619, "coment": 35, "compart": 105, "salv": 26, "seg": 53, "er": 0.34, "txseg": 0.023, "link": "https://www.instagram.com/reel/DYXsex3xsjN/"}, {"data": "14/05/26", "ts": 1778752800, "d": "2026-05-14", "tipo": "Reels", "desc": "A dica foi dada: toda terça e quarta tem motivo pra deixar seu dia mais feliz no Grande Ar", "mes": "2026-05", "alcance": 366895, "views": 937632, "curtidas": 1956, "coment": 21, "compart": 48, "salv": 61, "seg": 163, "er": 0.57, "txseg": 0.044, "link": "https://www.instagram.com/reel/DYU5vu9gdsw/"}, {"data": "13/05/26", "ts": 1778673240, "d": "2026-05-13", "tipo": "Reels", "desc": "Aqui no St Robert, até o chopp sai no clima da experiência 🍺  Porque depois de um dia cerc", "mes": "2026-05", "alcance": 6892, "views": 8329, "curtidas": 78, "coment": 0, "compart": 16, "salv": 6, "seg": 5, "er": 1.45, "txseg": 0.073, "link": "https://www.instagram.com/reel/DYSiPatxh6c/"}, {"data": "12/05/26", "ts": 1778596860, "d": "2026-05-12", "tipo": "Carrossel", "desc": "Mais do que um lugar, uma experiência pensada nos mínimos detalhes ✨  Cada ambiente, cada ", "mes": "2026-05", "alcance": 9813, "views": 20119, "curtidas": 430, "coment": 12, "compart": 57, "salv": 24, "seg": 8, "er": 5.33, "txseg": 0.082, "link": "https://www.instagram.com/p/DYQQqEpgI1U/"}, {"data": "11/05/26", "ts": 1778478000, "d": "2026-05-11", "tipo": "Reels", "desc": "Peraí... Eu ouvi barulho de mar em Piraí? 🌊🤔  O Gustavo já deu o papo: aqui no St Robert, ", "mes": "2026-05", "alcance": 41045, "views": 58512, "curtidas": 977, "coment": 47, "compart": 263, "salv": 63, "seg": 473, "er": 3.29, "txseg": 1.152, "link": "https://www.instagram.com/reel/DYMtofagn9x/"}, {"data": "10/05/26", "ts": 1778391000, "d": "2026-05-10", "tipo": "Reels", "desc": "Neste Dia das Mães, o maior presente é estar presente. 💛  No St. Robert, cada momento vira", "mes": "2026-05", "alcance": 8313, "views": 9971, "curtidas": 128, "coment": 10, "compart": 8, "salv": 0, "seg": 2, "er": 1.76, "txseg": 0.024, "link": "https://www.instagram.com/reel/DYKIA2SBz3s/"}, {"data": "09/05/26", "ts": 1778329860, "d": "2026-05-09", "tipo": "Carrossel", "desc": "As imagens a seguir contêm altos níveis de “vontade de largar tudo e vir para a fazenda”. ", "mes": "2026-05", "alcance": 8805, "views": 15896, "curtidas": 185, "coment": 2, "compart": 26, "salv": 15, "seg": 0, "er": 2.59, "txseg": 0.0, "link": "https://www.instagram.com/p/DYITXTIEW5f/"}, {"data": "08/05/26", "ts": 1778247900, "d": "2026-05-08", "tipo": "Imagem", "desc": "Troque o videogame pelo vento no rosto! 🍃   No St. Robert, a infância é vivida com liberda", "mes": "2026-05", "alcance": 7743, "views": 12033, "curtidas": 70, "coment": 2, "compart": 17, "salv": 16, "seg": 3, "er": 1.36, "txseg": 0.039, "link": "https://www.instagram.com/p/DYF3APbkTdG/"}, {"data": "07/05/26", "ts": 1778144940, "d": "2026-05-07", "tipo": "Reels", "desc": "Se você procura um lugar para descansar, se divertir e viver momentos especiais em família", "mes": "2026-05", "alcance": 82510, "views": 130047, "curtidas": 903, "coment": 8, "compart": 187, "salv": 125, "seg": 1275, "er": 1.48, "txseg": 1.545, "link": "https://www.instagram.com/reel/DYCyh5fgsww/"}, {"data": "06/05/26", "ts": 1778074560, "d": "2026-05-06", "tipo": "Reels", "desc": "Quem conhece o nosso “Dona Ana” sabe: ele não é apenas um drink, ele entrega um abraço em ", "mes": "2026-05", "alcance": 9218, "views": 11962, "curtidas": 137, "coment": 7, "compart": 17, "salv": 2, "seg": 10, "er": 1.77, "txseg": 0.108, "link": "https://www.instagram.com/reel/DYAr4r4PITA/"}, {"data": "05/05/26", "ts": 1777979280, "d": "2026-05-05", "tipo": "Carrossel", "desc": "Às vezes, tudo o que uma criança (e um adulto também!) precisa é de um banho de alegria pa", "mes": "2026-05", "alcance": 6488, "views": 11831, "curtidas": 91, "coment": 4, "compart": 6, "salv": 9, "seg": 2, "er": 1.7, "txseg": 0.031, "link": "https://www.instagram.com/p/DX92qdZEelU/"}, {"data": "04/05/26", "ts": 1777874220, "d": "2026-05-04", "tipo": "Carrossel", "desc": "Aqui, a diversão tem nome, energia e propósito.  Nossos recreadores são quem transformam c", "mes": "2026-05", "alcance": 14056, "views": 29106, "curtidas": 427, "coment": 82, "compart": 38, "salv": 15, "seg": 5, "er": 4.0, "txseg": 0.036, "link": "https://www.instagram.com/p/DX6uVGQgC_6/"}, {"data": "02/05/26", "ts": 1777752180, "d": "2026-05-02", "tipo": "Carrossel", "desc": "Se o paraíso existe, ele tem cheiro de quentão e som de sanfona! 🤠✨  O Grande Arraiá do St", "mes": "2026-05", "alcance": 12251, "views": 25896, "curtidas": 321, "coment": 5, "compart": 33, "salv": 11, "seg": 4, "er": 3.02, "txseg": 0.033, "link": "https://www.instagram.com/p/DX3FfwOAMPc/"}, {"data": "01/05/26", "ts": 1777618200, "d": "2026-05-01", "tipo": "Carrossel", "desc": "Na mini fazendinha do St Robert, cada detalhe encanta é aquele contato com os animais, o c", "mes": "2026-05", "alcance": 8478, "views": 16125, "curtidas": 136, "coment": 6, "compart": 24, "salv": 22, "seg": 4, "er": 2.22, "txseg": 0.047, "link": "https://www.instagram.com/p/DXzF8nLgM1P/"}, {"data": "30/04/26", "ts": 1777554060, "d": "2026-04-30", "tipo": "Reels", "desc": "Dá o play pra sentir o pique da nossa recreação! ⚡️🌲  Por aqui, a gente acredita que as me", "mes": "2026-04", "alcance": 16464, "views": 18838, "curtidas": 247, "coment": 12, "compart": 35, "salv": 7, "seg": 57, "er": 1.83, "txseg": 0.346, "link": "https://www.instagram.com/reel/DXxLjFuRxpQ/"}, {"data": "29/04/26", "ts": 1777447440, "d": "2026-04-29", "tipo": "Reels", "desc": "A baía dos Piratas é o lugar perfeito para a criança soltar a imaginação e viver grandes a", "mes": "2026-04", "alcance": 555967, "views": 1149578, "curtidas": 9721, "coment": 67, "compart": 1361, "salv": 1254, "seg": 13497, "er": 2.23, "txseg": 2.428, "link": "https://www.instagram.com/reel/DXuAJo-gBVQ/"}, {"data": "28/04/26", "ts": 1777351740, "d": "2026-04-28", "tipo": "Reels", "desc": "Prepare o xadrez e o apetite: o Grande Arraiá do St. Robert tá on! 🔥🌽  Dá um play para sen", "mes": "2026-04", "alcance": 11376, "views": 13964, "curtidas": 264, "coment": 24, "compart": 135, "salv": 22, "seg": 6, "er": 3.91, "txseg": 0.053, "link": "https://www.instagram.com/reel/DXrDYfWgP2P/"}, {"data": "27/04/26", "ts": 1777287120, "d": "2026-04-27", "tipo": "Carrossel", "desc": "Mãe é o nosso primeiro porto seguro, mas quem disse que ela também não precisa de um refúg", "mes": "2026-04", "alcance": 14201, "views": 28634, "curtidas": 222, "coment": 10, "compart": 3, "salv": 7, "seg": 0, "er": 1.7, "txseg": 0.0, "link": "https://www.instagram.com/p/DXpOeVbAI-d/"}, {"data": "26/04/26", "ts": 1777188600, "d": "2026-04-26", "tipo": "Reels", "desc": "Um almoço que vai além do sabor   No Hotel St. Robert, cada detalhe é pensado para transfo", "mes": "2026-04", "alcance": 10894, "views": 15934, "curtidas": 558, "coment": 65, "compart": 92, "salv": 23, "seg": 16, "er": 6.77, "txseg": 0.147, "link": "https://www.instagram.com/reel/DXmSoPUNkqd/"}, {"data": "24/04/26", "ts": 1777010340, "d": "2026-04-24", "tipo": "Imagem", "desc": "Quer crescer profissionalmente em um lugar que valoriza pessoas, experiências e desenvolvi", "mes": "2026-04", "alcance": 8268, "views": 13787, "curtidas": 73, "coment": 2, "compart": 9, "salv": 9, "seg": 4, "er": 1.12, "txseg": 0.048, "link": "https://www.instagram.com/p/DXg-mNTgB0-/"}, {"data": "23/04/26", "ts": 1776927060, "d": "2026-04-23", "tipo": "Reels", "desc": "O Arraiá DO ST. ROBERT VEM AÍ! 🔥🎉  Se tem uma coisa que todo mundo sabe… é que arraial bom", "mes": "2026-04", "alcance": 11815, "views": 16335, "curtidas": 257, "coment": 26, "compart": 115, "salv": 19, "seg": 14, "er": 3.53, "txseg": 0.118, "link": "https://www.instagram.com/reel/DXefogjABRM/"}, {"data": "22/04/26", "ts": 1776856920, "d": "2026-04-22", "tipo": "Carrossel", "desc": "Se a ideia é descansar de verdade… a Ala Varandas do Hotel Fazenda St. Robert é simplesmen", "mes": "2026-04", "alcance": 13797, "views": 27367, "curtidas": 329, "coment": 10, "compart": 33, "salv": 17, "seg": 7, "er": 2.82, "txseg": 0.051, "link": "https://www.instagram.com/p/DXcaBVHkXIJ/"}, {"data": "22/04/26", "ts": 1776833460, "d": "2026-04-22", "tipo": "Reels", "desc": "🏴‍☠️ Nós temos um segredo… 👀  Assista ao vídeo e descubra qual é o nosso código secreto pa", "mes": "2026-04", "alcance": 10286, "views": 12965, "curtidas": 196, "coment": 13, "compart": 16, "salv": 9, "seg": 1, "er": 2.27, "txseg": 0.01, "link": "https://www.instagram.com/reel/DXbtGN5AOTi/"}, {"data": "20/04/26", "ts": 1776685200, "d": "2026-04-20", "tipo": "Reels", "desc": "Sabe aquele cheirinho de café passado na hora, acompanhado de delícias fresquinhas que abr", "mes": "2026-04", "alcance": 11632, "views": 15604, "curtidas": 241, "coment": 10, "compart": 56, "salv": 18, "seg": 6, "er": 2.79, "txseg": 0.052, "link": "https://www.instagram.com/reel/DXXSVmjERBn/"}, {"data": "17/04/26", "ts": 1776433500, "d": "2026-04-17", "tipo": "Imagem", "desc": "", "mes": "2026-04", "alcance": 10326, "views": 16316, "curtidas": 52, "coment": 0, "compart": 10, "salv": 26, "seg": 8, "er": 0.85, "txseg": 0.077, "link": "https://www.instagram.com/p/DXPyFwVkQFv/"}, {"data": "17/04/26", "ts": 1776399420, "d": "2026-04-17", "tipo": "Carrossel", "desc": "A baía dos Piratas é o lugar perfeito para a criança soltar a imaginação e viver grandes a", "mes": "2026-04", "alcance": 16097, "views": 31188, "curtidas": 369, "coment": 8, "compart": 77, "salv": 32, "seg": 7, "er": 3.02, "txseg": 0.043, "link": "https://www.instagram.com/p/DXOxa-4gHqZ/"}, {"data": "15/04/26", "ts": 1776259080, "d": "2026-04-15", "tipo": "Reels", "desc": "Nosso novo lounge chegou trazendo ainda mais aconchego, com lareira, música ao vivo e um a", "mes": "2026-04", "alcance": 14209, "views": 18353, "curtidas": 406, "coment": 19, "compart": 131, "salv": 30, "seg": 15, "er": 4.12, "txseg": 0.106, "link": "https://www.instagram.com/reel/DXKlOMmjjez/"}, {"data": "14/04/26", "ts": 1776163680, "d": "2026-04-14", "tipo": "Imagem", "desc": "", "mes": "2026-04", "alcance": 16912, "views": 27673, "curtidas": 154, "coment": 0, "compart": 74, "salv": 79, "seg": 44, "er": 1.82, "txseg": 0.26, "link": "https://www.instagram.com/p/DXHvroZkXcC/"}, {"data": "14/04/26", "ts": 1776163620, "d": "2026-04-14", "tipo": "Imagem", "desc": "", "mes": "2026-04", "alcance": 21069, "views": 37466, "curtidas": 347, "coment": 0, "compart": 152, "salv": 157, "seg": 14, "er": 3.11, "txseg": 0.066, "link": "https://www.instagram.com/p/DXHvqeqka_k/"}, {"data": "14/04/26", "ts": 1776163620, "d": "2026-04-14", "tipo": "Imagem", "desc": "", "mes": "2026-04", "alcance": 23634, "views": 43291, "curtidas": 122, "coment": 0, "compart": 4, "salv": 28, "seg": 3, "er": 0.65, "txseg": 0.013, "link": "https://www.instagram.com/p/DXHvpOwET33/"}, {"data": "13/04/26", "ts": 1776080520, "d": "2026-04-13", "tipo": "Carrossel", "desc": "Alguns lugares te hospedam.  A gente te reconecta.  Quartos pensados nos mínimos detalhes ", "mes": "2026-04", "alcance": 12321, "views": 25676, "curtidas": 312, "coment": 17, "compart": 53, "salv": 14, "seg": 4, "er": 3.21, "txseg": 0.032, "link": "https://www.instagram.com/p/DXFRHS-kY6W/"}, {"data": "11/04/26", "ts": 1775903100, "d": "2026-04-11", "tipo": "Reels", "desc": "A @carolcapraoficial está por aqui pra conhecer de perto as novidades do St. Robert! 💚✨  E", "mes": "2026-04", "alcance": 16073, "views": 21012, "curtidas": 364, "coment": 21, "compart": 104, "salv": 28, "seg": 21, "er": 3.22, "txseg": 0.131, "link": "https://www.instagram.com/reel/DW_-jqIgOgF/"}, {"data": "11/04/26", "ts": 1775884920, "d": "2026-04-11", "tipo": "Reels", "desc": "Ser mãe é estar em todos os detalhes… o tempo todo. 💚  E, às vezes, tudo o que ela precisa", "mes": "2026-04", "alcance": 9093, "views": 12592, "curtidas": 240, "coment": 23, "compart": 15, "salv": 4, "seg": 4, "er": 3.1, "txseg": 0.044, "link": "https://www.instagram.com/reel/DW_b1lQgDJe/"}, {"data": "06/04/26", "ts": 1775462100, "d": "2026-04-06", "tipo": "Reels", "desc": "Invasores? Que nada! São os novos marujos do St Robert! 🏴‍☠️👣  O Capitão estranhou a movim", "mes": "2026-04", "alcance": 14693, "views": 20930, "curtidas": 397, "coment": 18, "compart": 84, "salv": 18, "seg": 19, "er": 3.52, "txseg": 0.129, "link": "https://www.instagram.com/reel/DWy1br0gApW/"}, {"data": "05/04/26", "ts": 1775361600, "d": "2026-04-05", "tipo": "Imagem", "desc": "O St. Robert deseja a todos uma Feliz Páscoa! 🐰🥕", "mes": "2026-04", "alcance": 9913, "views": 14728, "curtidas": 81, "coment": 7, "compart": 2, "salv": 3, "seg": 2, "er": 0.94, "txseg": 0.02, "link": "https://www.instagram.com/p/DWv13DAjgRB/"}, {"data": "04/04/26", "ts": 1775316780, "d": "2026-04-04", "tipo": "Reels", "desc": "Esta é a nossa Baía dos Piratas... Se você quiser vir, o Capitão já autorizou o desembarqu", "mes": "2026-04", "alcance": 20608, "views": 31364, "curtidas": 730, "coment": 45, "compart": 148, "salv": 40, "seg": 22, "er": 4.67, "txseg": 0.107, "link": "https://www.instagram.com/reel/DWugTppAKeJ/"}, {"data": "04/04/26", "ts": 1775308680, "d": "2026-04-04", "tipo": "Reels", "desc": "Abrimos as cortinas (ou melhor, içamos as velas!) para mostrar os bastidores da nossa Baía", "mes": "2026-04", "alcance": 19940, "views": 30975, "curtidas": 517, "coment": 29, "compart": 66, "salv": 17, "seg": 14, "er": 3.15, "txseg": 0.07, "link": "https://www.instagram.com/reel/DWuQ1nEEjh0/"}, {"data": "02/04/26", "ts": 1775132040, "d": "2026-04-02", "tipo": "Reels", "desc": "St Robert de portas abertas ✨ Chega de saudade… vem pra cá! Estamos de cara nova esperando", "mes": "2026-04", "alcance": 301365, "views": 558429, "curtidas": 6682, "coment": 308, "compart": 1316, "salv": 187, "seg": 2298, "er": 2.82, "txseg": 0.763, "link": "https://www.instagram.com/reel/DWo_h_9GdAp/"}, {"data": "02/04/26", "ts": 1775119080, "d": "2026-04-02", "tipo": "Reels", "desc": "Checklist pronto ✅  Tudo que é necessário já está a bordo  Agora só falta vocês chegarem… ", "mes": "2026-04", "alcance": 14194, "views": 20380, "curtidas": 309, "coment": 6, "compart": 17, "salv": 4, "seg": 8, "er": 2.37, "txseg": 0.056, "link": "https://www.instagram.com/reel/DWonBktAGYQ/"}, {"data": "01/04/26", "ts": 1775049300, "d": "2026-04-01", "tipo": "Imagem", "desc": "O St Robert é feito de pessoas para pessoas! 🌿  Nossa missão sempre foi ser mais do que um", "mes": "2026-04", "alcance": 21836, "views": 38639, "curtidas": 485, "coment": 50, "compart": 4, "salv": 3, "seg": 6, "er": 2.48, "txseg": 0.027, "link": "https://www.instagram.com/p/DWmiJEzkWoB/"}, {"data": "01/04/26", "ts": 1775044740, "d": "2026-04-01", "tipo": "Reels", "desc": "🏴‍☠️ O barco já está pronto… O pirata chegou… E o marujo tá deixando tudo no lugar…  Mas o", "mes": "2026-04", "alcance": 16145, "views": 22318, "curtidas": 398, "coment": 21, "compart": 51, "salv": 6, "seg": 8, "er": 2.95, "txseg": 0.05, "link": "https://www.instagram.com/reel/DWmZP-BET1E/"}, {"data": "31/03/26", "ts": 1774972620, "d": "2026-03-31", "tipo": "Reels", "desc": "🏴‍☠️ Uma garrafa apareceu… e dentro, um segredo 🤫👀 O que você acha que estava escrito no p", "mes": "2026-03", "alcance": 16818, "views": 24231, "curtidas": 431, "coment": 34, "compart": 45, "salv": 12, "seg": 15, "er": 3.1, "txseg": 0.089, "link": "https://www.instagram.com/reel/DWkPljngHMO/"}, {"data": "13/03/26", "ts": 1773407520, "d": "2026-03-13", "tipo": "Carrossel", "desc": "Só de ver o sorrisão no rosto dos pequenos já da pra saber que nosso Canhão de Espuma é su", "mes": "2026-03", "alcance": 12542, "views": 22997, "curtidas": 53, "coment": 2, "compart": 8, "salv": 6, "seg": 0, "er": 0.55, "txseg": 0.0, "link": "https://www.instagram.com/p/DV1myqIEUQs/"}, {"data": "12/03/26", "ts": 1773315840, "d": "2026-03-12", "tipo": "Reels", "desc": "A manhã por aqui começa assim: muito cafuné, petiscos e encontros especiais! 🌿🐮  Na fazend", "mes": "2026-03", "alcance": 12495, "views": 16284, "curtidas": 136, "coment": 4, "compart": 33, "salv": 15, "seg": 13, "er": 1.5, "txseg": 0.104, "link": "https://www.instagram.com/reel/DVy3khLESO_/"}, {"data": "10/03/26", "ts": 1773152580, "d": "2026-03-10", "tipo": "Imagem", "desc": "Tem coisa que criança entende na hora: chegar perto, fazer carinho e virar amigo de um bic", "mes": "2026-03", "alcance": 11629, "views": 18444, "curtidas": 42, "coment": 0, "compart": 1, "salv": 3, "seg": 4, "er": 0.4, "txseg": 0.034, "link": "https://www.instagram.com/p/DVuAgh0AMGc/"}, {"data": "03/03/26", "ts": 1772531040, "d": "2026-03-03", "tipo": "Carrossel", "desc": "É isso mesmo que você leu…  Vamos fechar.  Depois de muito pensar, tomamos uma decisão imp", "mes": "2026-03", "alcance": 83667, "views": 205388, "curtidas": 3657, "coment": 519, "compart": 387, "salv": 67, "seg": 85, "er": 5.53, "txseg": 0.102, "link": "https://www.instagram.com/p/DVbl63qAB1G/"}, {"data": "24/02/26", "ts": 1771935360, "d": "2026-02-24", "tipo": "Carrossel", "desc": "Na fazendinha, cada momento vira descoberta, carinho e conexão. 🌿✨  Entre alimentar os ani", "mes": "2026-02", "alcance": 12678, "views": 23651, "curtidas": 91, "coment": 1, "compart": 5, "salv": 4, "seg": 0, "er": 0.8, "txseg": 0.0, "link": "https://www.instagram.com/p/DVJ1qgPkVlh/"}, {"data": "24/02/26", "ts": 1771931880, "d": "2026-02-24", "tipo": "Reels", "desc": "Sol, calor e MUITA diversão por aqui! ☀️💦  O parque dos infláveis tá daquele jeito: canhão", "mes": "2026-02", "alcance": 11911, "views": 15174, "curtidas": 160, "coment": 6, "compart": 56, "salv": 13, "seg": 9, "er": 1.97, "txseg": 0.076, "link": "https://www.instagram.com/reel/DVJu_64keob/"}, {"data": "23/02/26", "ts": 1771821300, "d": "2026-02-23", "tipo": "Reels", "desc": "Carnaval por aqui não é só festa, é experiência. 🌈✨ É se permitir brincar, rir alto, se su", "mes": "2026-02", "alcance": 10684, "views": 12988, "curtidas": 107, "coment": 2, "compart": 7, "salv": 3, "seg": 1, "er": 1.11, "txseg": 0.009, "link": "https://www.instagram.com/reel/DVGcBqcAH3-/"}, {"data": "17/02/26", "ts": 1771315740, "d": "2026-02-17", "tipo": "Carrossel", "desc": "Nosso Carnaval foi assim: muita cor, risada, glitter, abraço e muita diversão espalhada po", "mes": "2026-02", "alcance": 13260, "views": 24206, "curtidas": 154, "coment": 1, "compart": 11, "salv": 2, "seg": 0, "er": 1.27, "txseg": 0.0, "link": "https://www.instagram.com/p/DU3X3laAFbb/"}, {"data": "11/02/26", "ts": 1770812880, "d": "2026-02-11", "tipo": "Imagem", "desc": "Esse é o Fumaça 🐂🤍 Nosso boizinho, cheio de história e dono de um cantinho especial no cor", "mes": "2026-02", "alcance": 10210, "views": 15387, "curtidas": 60, "coment": 0, "compart": 0, "salv": 6, "seg": 1, "er": 0.65, "txseg": 0.01, "link": "https://www.instagram.com/p/DUoYtE6kZ4y/"}, {"data": "10/02/26", "ts": 1770723420, "d": "2026-02-10", "tipo": "Carrossel", "desc": "Vamos relembrar? 🦙💚  A Bella é a nossa mascotinha e nasceu aqui no St. Robert há cerca de ", "mes": "2026-02", "alcance": 9623, "views": 15726, "curtidas": 122, "coment": 3, "compart": 11, "salv": 11, "seg": 5, "er": 1.53, "txseg": 0.052, "link": "https://www.instagram.com/p/DUluGY_kTK9/"}, {"data": "10/02/26", "ts": 1770719640, "d": "2026-02-10", "tipo": "Imagem", "desc": "Verão com cara de primavera 🌸☀️  Quando a natureza dá esse show, tudo o que a gente precis", "mes": "2026-02", "alcance": 13305, "views": 20772, "curtidas": 139, "coment": 2, "compart": 0, "salv": 3, "seg": 0, "er": 1.08, "txseg": 0.0, "link": "https://www.instagram.com/p/DUlmuNAEWdH/"}, {"data": "31/01/26", "ts": 1769851500, "d": "2026-01-31", "tipo": "Reels", "desc": "Depois de dias de chuva, o sol apareceu! E a gente correu direto pro parque de aventuras ☀", "mes": "2026-01", "alcance": 15434, "views": 20766, "curtidas": 285, "coment": 20, "compart": 65, "salv": 23, "seg": 11, "er": 2.55, "txseg": 0.071, "link": "https://www.instagram.com/reel/DULu5g7gKMI/"}, {"data": "26/01/26", "ts": 1769434080, "d": "2026-01-26", "tipo": "Imagem", "desc": "Dica do Tio Bob na área!! 👀 Choveu? Não tem caô! A diversão acontece no salão de jogos 🌧️🎮", "mes": "2026-01", "alcance": 14024, "views": 22981, "curtidas": 118, "coment": 2, "compart": 3, "salv": 4, "seg": 0, "er": 0.91, "txseg": 0.0, "link": "https://www.instagram.com/p/DT_SvB2kYB7/"}, {"data": "21/01/26", "ts": 1768999140, "d": "2026-01-21", "tipo": "Carrossel", "desc": "Conhecer, tocar, observar… e se encantar 🐰🤍  Aqui, cada experiência aproxima, conecta e tr", "mes": "2026-01", "alcance": 19096, "views": 33725, "curtidas": 212, "coment": 11, "compart": 8, "salv": 14, "seg": 2, "er": 1.28, "txseg": 0.01, "link": "https://www.instagram.com/p/DTyVW4CEQwc/"}, {"data": "19/01/26", "ts": 1768803600, "d": "2026-01-19", "tipo": "Reels", "desc": "Isso é St. Robert! 💚🌿  Aqui combinamos experiências vividas de verdade e conexões que vão ", "mes": "2026-01", "alcance": 146123, "views": 257245, "curtidas": 2251, "coment": 16, "compart": 541, "salv": 293, "seg": 3445, "er": 2.12, "txseg": 2.358, "link": "https://www.instagram.com/reel/DTsgRZlACnc/"}, {"data": "17/01/26", "ts": 1768633320, "d": "2026-01-17", "tipo": "Reels", "desc": "Momentos simples, vividos juntos, são os que mais ficam. 🎣💚  Aqui, cada experiência vira t", "mes": "2026-01", "alcance": 16200, "views": 22330, "curtidas": 158, "coment": 1, "compart": 27, "salv": 14, "seg": 8, "er": 1.23, "txseg": 0.049, "link": "https://www.instagram.com/reel/DTnbcI3ADwe/"}, {"data": "16/01/26", "ts": 1768556640, "d": "2026-01-16", "tipo": "Imagem", "desc": "Contato que ensina, acalma e marca! 🐎🌿  Aqui, as crianças vivem experiências simples e ver", "mes": "2026-01", "alcance": 12454, "views": 18933, "curtidas": 69, "coment": 1, "compart": 13, "salv": 8, "seg": 2, "er": 0.73, "txseg": 0.016, "link": "https://www.instagram.com/p/DTlJVqsAJhA/"}, {"data": "09/01/26", "ts": 1767928440, "d": "2026-01-09", "tipo": "Reels", "desc": "Algumas novidades merecem ser apresentadas por quem sonha, constrói e vive o St. Robert to", "mes": "2026-01", "alcance": 30080, "views": 46961, "curtidas": 1221, "coment": 156, "compart": 171, "salv": 47, "seg": 41, "er": 5.3, "txseg": 0.136, "link": "https://www.instagram.com/reel/DTSa_NDANG3/"}, {"data": "06/01/26", "ts": 1767686340, "d": "2026-01-06", "tipo": "Reels", "desc": "Entre sorrisos, celebração e muita energia boa, recebemos o novo ano do jeito que mais com", "mes": "2026-01", "alcance": 19643, "views": 24101, "curtidas": 329, "coment": 11, "compart": 45, "salv": 8, "seg": 13, "er": 2.0, "txseg": 0.066, "link": "https://www.instagram.com/reel/DTLNOVqALgL/"}, {"data": "05/01/26", "ts": 1767589140, "d": "2026-01-05", "tipo": "Reels", "desc": "Sabia que temos passeio de charrete? 🥰🐴  E aqui, o trajeto faz parte da diversão! Nada com", "mes": "2026-01", "alcance": 12229, "views": 15252, "curtidas": 139, "coment": 4, "compart": 9, "salv": 10, "seg": 8, "er": 1.32, "txseg": 0.065, "link": "https://www.instagram.com/reel/DTITpHPAO2U/"}, {"data": "04/01/26", "ts": 1767526920, "d": "2026-01-04", "tipo": "Imagem", "desc": "Janeiro é sinônimo de férias, energia lá em cima e diversão sem relógio! ☀️🎉 Aqui, o dia c", "mes": "2026-01", "alcance": 15369, "views": 27088, "curtidas": 104, "coment": 10, "compart": 2, "salv": 5, "seg": 3, "er": 0.79, "txseg": 0.02, "link": "https://www.instagram.com/p/DTGdSf6EbVR/"}, {"data": "02/01/26", "ts": 1767351900, "d": "2026-01-02", "tipo": "Reels", "desc": "O Natal Mágico do St. Robert vivido intensamente, com carinho, alegria e experiências pens", "mes": "2026-01", "alcance": 10180, "views": 11707, "curtidas": 77, "coment": 0, "compart": 11, "salv": 3, "seg": 2, "er": 0.89, "txseg": 0.02, "link": "https://www.instagram.com/reel/DTBO17ykXni/"}], "raw": [{"mes": "2026-01", "d": "2026-01-02", "tipo": "Reels", "alcance": 10180, "views": 11707, "curtidas": 77, "coment": 0, "compart": 11, "salv": 3, "seg": 2, "eng": 91}, {"mes": "2026-01", "d": "2026-01-04", "tipo": "Imagem", "alcance": 15369, "views": 27088, "curtidas": 104, "coment": 10, "compart": 2, "salv": 5, "seg": 3, "eng": 121}, {"mes": "2026-01", "d": "2026-01-05", "tipo": "Reels", "alcance": 12229, "views": 15252, "curtidas": 139, "coment": 4, "compart": 9, "salv": 10, "seg": 8, "eng": 162}, {"mes": "2026-01", "d": "2026-01-06", "tipo": "Reels", "alcance": 19643, "views": 24101, "curtidas": 329, "coment": 11, "compart": 45, "salv": 8, "seg": 13, "eng": 393}, {"mes": "2026-01", "d": "2026-01-09", "tipo": "Reels", "alcance": 30080, "views": 46961, "curtidas": 1221, "coment": 156, "compart": 171, "salv": 47, "seg": 41, "eng": 1595}, {"mes": "2026-01", "d": "2026-01-16", "tipo": "Imagem", "alcance": 12454, "views": 18933, "curtidas": 69, "coment": 1, "compart": 13, "salv": 8, "seg": 2, "eng": 91}, {"mes": "2026-01", "d": "2026-01-17", "tipo": "Reels", "alcance": 16200, "views": 22330, "curtidas": 158, "coment": 1, "compart": 27, "salv": 14, "seg": 8, "eng": 200}, {"mes": "2026-01", "d": "2026-01-19", "tipo": "Reels", "alcance": 146123, "views": 257245, "curtidas": 2251, "coment": 16, "compart": 541, "salv": 293, "seg": 3445, "eng": 3101}, {"mes": "2026-01", "d": "2026-01-21", "tipo": "Carrossel", "alcance": 19096, "views": 33725, "curtidas": 212, "coment": 11, "compart": 8, "salv": 14, "seg": 2, "eng": 245}, {"mes": "2026-01", "d": "2026-01-26", "tipo": "Imagem", "alcance": 14024, "views": 22981, "curtidas": 118, "coment": 2, "compart": 3, "salv": 4, "seg": 0, "eng": 127}, {"mes": "2026-01", "d": "2026-01-31", "tipo": "Reels", "alcance": 15434, "views": 20766, "curtidas": 285, "coment": 20, "compart": 65, "salv": 23, "seg": 11, "eng": 393}, {"mes": "2026-02", "d": "2026-02-10", "tipo": "Imagem", "alcance": 13305, "views": 20772, "curtidas": 139, "coment": 2, "compart": 0, "salv": 3, "seg": 0, "eng": 144}, {"mes": "2026-02", "d": "2026-02-10", "tipo": "Carrossel", "alcance": 9623, "views": 15726, "curtidas": 122, "coment": 3, "compart": 11, "salv": 11, "seg": 5, "eng": 147}, {"mes": "2026-02", "d": "2026-02-11", "tipo": "Imagem", "alcance": 10210, "views": 15387, "curtidas": 60, "coment": 0, "compart": 0, "salv": 6, "seg": 1, "eng": 66}, {"mes": "2026-02", "d": "2026-02-17", "tipo": "Carrossel", "alcance": 13260, "views": 24206, "curtidas": 154, "coment": 1, "compart": 11, "salv": 2, "seg": 0, "eng": 168}, {"mes": "2026-02", "d": "2026-02-23", "tipo": "Reels", "alcance": 10684, "views": 12988, "curtidas": 107, "coment": 2, "compart": 7, "salv": 3, "seg": 1, "eng": 119}, {"mes": "2026-02", "d": "2026-02-24", "tipo": "Reels", "alcance": 11911, "views": 15174, "curtidas": 160, "coment": 6, "compart": 56, "salv": 13, "seg": 9, "eng": 235}, {"mes": "2026-02", "d": "2026-02-24", "tipo": "Carrossel", "alcance": 12678, "views": 23651, "curtidas": 91, "coment": 1, "compart": 5, "salv": 4, "seg": 0, "eng": 101}, {"mes": "2026-03", "d": "2026-03-03", "tipo": "Carrossel", "alcance": 83667, "views": 205388, "curtidas": 3657, "coment": 519, "compart": 387, "salv": 67, "seg": 85, "eng": 4630}, {"mes": "2026-03", "d": "2026-03-10", "tipo": "Imagem", "alcance": 11629, "views": 18444, "curtidas": 42, "coment": 0, "compart": 1, "salv": 3, "seg": 4, "eng": 46}, {"mes": "2026-03", "d": "2026-03-12", "tipo": "Reels", "alcance": 12495, "views": 16284, "curtidas": 136, "coment": 4, "compart": 33, "salv": 15, "seg": 13, "eng": 188}, {"mes": "2026-03", "d": "2026-03-13", "tipo": "Carrossel", "alcance": 12542, "views": 22997, "curtidas": 53, "coment": 2, "compart": 8, "salv": 6, "seg": 0, "eng": 69}, {"mes": "2026-03", "d": "2026-03-31", "tipo": "Reels", "alcance": 16818, "views": 24231, "curtidas": 431, "coment": 34, "compart": 45, "salv": 12, "seg": 15, "eng": 522}, {"mes": "2026-04", "d": "2026-04-01", "tipo": "Reels", "alcance": 16145, "views": 22318, "curtidas": 398, "coment": 21, "compart": 51, "salv": 6, "seg": 8, "eng": 476}, {"mes": "2026-04", "d": "2026-04-01", "tipo": "Imagem", "alcance": 21836, "views": 38639, "curtidas": 485, "coment": 50, "compart": 4, "salv": 3, "seg": 6, "eng": 542}, {"mes": "2026-04", "d": "2026-04-02", "tipo": "Reels", "alcance": 14194, "views": 20380, "curtidas": 309, "coment": 6, "compart": 17, "salv": 4, "seg": 8, "eng": 336}, {"mes": "2026-04", "d": "2026-04-02", "tipo": "Reels", "alcance": 301365, "views": 558429, "curtidas": 6682, "coment": 308, "compart": 1316, "salv": 187, "seg": 2298, "eng": 8493}, {"mes": "2026-04", "d": "2026-04-04", "tipo": "Reels", "alcance": 19940, "views": 30975, "curtidas": 517, "coment": 29, "compart": 66, "salv": 17, "seg": 14, "eng": 629}, {"mes": "2026-04", "d": "2026-04-04", "tipo": "Reels", "alcance": 20608, "views": 31364, "curtidas": 730, "coment": 45, "compart": 148, "salv": 40, "seg": 22, "eng": 963}, {"mes": "2026-04", "d": "2026-04-05", "tipo": "Imagem", "alcance": 9913, "views": 14728, "curtidas": 81, "coment": 7, "compart": 2, "salv": 3, "seg": 2, "eng": 93}, {"mes": "2026-04", "d": "2026-04-06", "tipo": "Reels", "alcance": 14693, "views": 20930, "curtidas": 397, "coment": 18, "compart": 84, "salv": 18, "seg": 19, "eng": 517}, {"mes": "2026-04", "d": "2026-04-11", "tipo": "Reels", "alcance": 9093, "views": 12592, "curtidas": 240, "coment": 23, "compart": 15, "salv": 4, "seg": 4, "eng": 282}, {"mes": "2026-04", "d": "2026-04-11", "tipo": "Reels", "alcance": 16073, "views": 21012, "curtidas": 364, "coment": 21, "compart": 104, "salv": 28, "seg": 21, "eng": 517}, {"mes": "2026-04", "d": "2026-04-13", "tipo": "Carrossel", "alcance": 12321, "views": 25676, "curtidas": 312, "coment": 17, "compart": 53, "salv": 14, "seg": 4, "eng": 396}, {"mes": "2026-04", "d": "2026-04-14", "tipo": "Imagem", "alcance": 23634, "views": 43291, "curtidas": 122, "coment": 0, "compart": 4, "salv": 28, "seg": 3, "eng": 154}, {"mes": "2026-04", "d": "2026-04-14", "tipo": "Imagem", "alcance": 21069, "views": 37466, "curtidas": 347, "coment": 0, "compart": 152, "salv": 157, "seg": 14, "eng": 656}, {"mes": "2026-04", "d": "2026-04-14", "tipo": "Imagem", "alcance": 16912, "views": 27673, "curtidas": 154, "coment": 0, "compart": 74, "salv": 79, "seg": 44, "eng": 307}, {"mes": "2026-04", "d": "2026-04-15", "tipo": "Reels", "alcance": 14209, "views": 18353, "curtidas": 406, "coment": 19, "compart": 131, "salv": 30, "seg": 15, "eng": 586}, {"mes": "2026-04", "d": "2026-04-17", "tipo": "Carrossel", "alcance": 16097, "views": 31188, "curtidas": 369, "coment": 8, "compart": 77, "salv": 32, "seg": 7, "eng": 486}, {"mes": "2026-04", "d": "2026-04-17", "tipo": "Imagem", "alcance": 10326, "views": 16316, "curtidas": 52, "coment": 0, "compart": 10, "salv": 26, "seg": 8, "eng": 88}, {"mes": "2026-04", "d": "2026-04-20", "tipo": "Reels", "alcance": 11632, "views": 15604, "curtidas": 241, "coment": 10, "compart": 56, "salv": 18, "seg": 6, "eng": 325}, {"mes": "2026-04", "d": "2026-04-22", "tipo": "Reels", "alcance": 10286, "views": 12965, "curtidas": 196, "coment": 13, "compart": 16, "salv": 9, "seg": 1, "eng": 234}, {"mes": "2026-04", "d": "2026-04-22", "tipo": "Carrossel", "alcance": 13797, "views": 27367, "curtidas": 329, "coment": 10, "compart": 33, "salv": 17, "seg": 7, "eng": 389}, {"mes": "2026-04", "d": "2026-04-23", "tipo": "Reels", "alcance": 11815, "views": 16335, "curtidas": 257, "coment": 26, "compart": 115, "salv": 19, "seg": 14, "eng": 417}, {"mes": "2026-04", "d": "2026-04-24", "tipo": "Imagem", "alcance": 8268, "views": 13787, "curtidas": 73, "coment": 2, "compart": 9, "salv": 9, "seg": 4, "eng": 93}, {"mes": "2026-04", "d": "2026-04-26", "tipo": "Reels", "alcance": 10894, "views": 15934, "curtidas": 558, "coment": 65, "compart": 92, "salv": 23, "seg": 16, "eng": 738}, {"mes": "2026-04", "d": "2026-04-27", "tipo": "Carrossel", "alcance": 14201, "views": 28634, "curtidas": 222, "coment": 10, "compart": 3, "salv": 7, "seg": 0, "eng": 242}, {"mes": "2026-04", "d": "2026-04-28", "tipo": "Reels", "alcance": 11376, "views": 13964, "curtidas": 264, "coment": 24, "compart": 135, "salv": 22, "seg": 6, "eng": 445}, {"mes": "2026-04", "d": "2026-04-29", "tipo": "Reels", "alcance": 555967, "views": 1149578, "curtidas": 9721, "coment": 67, "compart": 1361, "salv": 1254, "seg": 13497, "eng": 12403}, {"mes": "2026-04", "d": "2026-04-30", "tipo": "Reels", "alcance": 16464, "views": 18838, "curtidas": 247, "coment": 12, "compart": 35, "salv": 7, "seg": 57, "eng": 301}, {"mes": "2026-05", "d": "2026-05-01", "tipo": "Carrossel", "alcance": 8478, "views": 16125, "curtidas": 136, "coment": 6, "compart": 24, "salv": 22, "seg": 4, "eng": 188}, {"mes": "2026-05", "d": "2026-05-02", "tipo": "Carrossel", "alcance": 12251, "views": 25896, "curtidas": 321, "coment": 5, "compart": 33, "salv": 11, "seg": 4, "eng": 370}, {"mes": "2026-05", "d": "2026-05-04", "tipo": "Carrossel", "alcance": 14056, "views": 29106, "curtidas": 427, "coment": 82, "compart": 38, "salv": 15, "seg": 5, "eng": 562}, {"mes": "2026-05", "d": "2026-05-05", "tipo": "Carrossel", "alcance": 6488, "views": 11831, "curtidas": 91, "coment": 4, "compart": 6, "salv": 9, "seg": 2, "eng": 110}, {"mes": "2026-05", "d": "2026-05-06", "tipo": "Reels", "alcance": 9218, "views": 11962, "curtidas": 137, "coment": 7, "compart": 17, "salv": 2, "seg": 10, "eng": 163}, {"mes": "2026-05", "d": "2026-05-07", "tipo": "Reels", "alcance": 82510, "views": 130047, "curtidas": 903, "coment": 8, "compart": 187, "salv": 125, "seg": 1275, "eng": 1223}, {"mes": "2026-05", "d": "2026-05-08", "tipo": "Imagem", "alcance": 7743, "views": 12033, "curtidas": 70, "coment": 2, "compart": 17, "salv": 16, "seg": 3, "eng": 105}, {"mes": "2026-05", "d": "2026-05-09", "tipo": "Carrossel", "alcance": 8805, "views": 15896, "curtidas": 185, "coment": 2, "compart": 26, "salv": 15, "seg": 0, "eng": 228}, {"mes": "2026-05", "d": "2026-05-10", "tipo": "Reels", "alcance": 8313, "views": 9971, "curtidas": 128, "coment": 10, "compart": 8, "salv": 0, "seg": 2, "eng": 146}, {"mes": "2026-05", "d": "2026-05-11", "tipo": "Reels", "alcance": 41045, "views": 58512, "curtidas": 977, "coment": 47, "compart": 263, "salv": 63, "seg": 473, "eng": 1350}, {"mes": "2026-05", "d": "2026-05-12", "tipo": "Carrossel", "alcance": 9813, "views": 20119, "curtidas": 430, "coment": 12, "compart": 57, "salv": 24, "seg": 8, "eng": 523}, {"mes": "2026-05", "d": "2026-05-13", "tipo": "Reels", "alcance": 6892, "views": 8329, "curtidas": 78, "coment": 0, "compart": 16, "salv": 6, "seg": 5, "eng": 100}, {"mes": "2026-05", "d": "2026-05-14", "tipo": "Reels", "alcance": 366895, "views": 937632, "curtidas": 1956, "coment": 21, "compart": 48, "salv": 61, "seg": 163, "eng": 2086}, {"mes": "2026-05", "d": "2026-05-15", "tipo": "Reels", "alcance": 233508, "views": 434741, "curtidas": 619, "coment": 35, "compart": 105, "salv": 26, "seg": 53, "eng": 785}, {"mes": "2026-05", "d": "2026-05-17", "tipo": "Reels", "alcance": 9380, "views": 11807, "curtidas": 111, "coment": 10, "compart": 4, "salv": 4, "seg": 1, "eng": 129}, {"mes": "2026-05", "d": "2026-05-18", "tipo": "Reels", "alcance": 13247, "views": 16977, "curtidas": 319, "coment": 12, "compart": 146, "salv": 37, "seg": 33, "eng": 514}, {"mes": "2026-05", "d": "2026-05-20", "tipo": "Carrossel", "alcance": 17787, "views": 36059, "curtidas": 447, "coment": 22, "compart": 143, "salv": 43, "seg": 49, "eng": 655}, {"mes": "2026-05", "d": "2026-05-21", "tipo": "Reels", "alcance": 14023, "views": 17855, "curtidas": 152, "coment": 9, "compart": 29, "salv": 17, "seg": 10, "eng": 207}, {"mes": "2026-05", "d": "2026-05-22", "tipo": "Reels", "alcance": 15620, "views": 22777, "curtidas": 499, "coment": 31, "compart": 187, "salv": 21, "seg": 28, "eng": 738}, {"mes": "2026-05", "d": "2026-05-24", "tipo": "Reels", "alcance": 14036, "views": 20181, "curtidas": 593, "coment": 34, "compart": 141, "salv": 44, "seg": 29, "eng": 812}, {"mes": "2026-05", "d": "2026-05-25", "tipo": "Carrossel", "alcance": 12042, "views": 21490, "curtidas": 186, "coment": 8, "compart": 23, "salv": 21, "seg": 5, "eng": 238}, {"mes": "2026-05", "d": "2026-05-26", "tipo": "Carrossel", "alcance": 14833, "views": 28005, "curtidas": 218, "coment": 11, "compart": 62, "salv": 47, "seg": 3, "eng": 338}, {"mes": "2026-05", "d": "2026-05-27", "tipo": "Reels", "alcance": 46979, "views": 68075, "curtidas": 401, "coment": 20, "compart": 68, "salv": 35, "seg": 336, "eng": 524}, {"mes": "2026-06", "d": "2026-06-01", "tipo": "Carrossel", "alcance": 8315, "views": 16275, "curtidas": 160, "coment": 11, "compart": 2, "salv": 4, "seg": 0, "eng": 177}, {"mes": "2026-06", "d": "2026-06-03", "tipo": "Reels", "alcance": 10052, "views": 14876, "curtidas": 199, "coment": 21, "compart": 22, "salv": 16, "seg": 3, "eng": 258}, {"mes": "2026-06", "d": "2026-06-04", "tipo": "Reels", "alcance": 182081, "views": 342253, "curtidas": 607, "coment": 45, "compart": 34, "salv": 15, "seg": 16, "eng": 701}, {"mes": "2026-06", "d": "2026-06-05", "tipo": "Reels", "alcance": 244332, "views": 424374, "curtidas": 682, "coment": 43, "compart": 43, "salv": 9, "seg": 69, "eng": 777}, {"mes": "2026-06", "d": "2026-06-06", "tipo": "Carrossel", "alcance": 8108, "views": 18133, "curtidas": 139, "coment": 18, "compart": 6, "salv": 5, "seg": 3, "eng": 168}, {"mes": "2026-06", "d": "2026-06-07", "tipo": "Carrossel", "alcance": 7201, "views": 14091, "curtidas": 84, "coment": 3, "compart": 16, "salv": 9, "seg": 4, "eng": 112}, {"mes": "2026-06", "d": "2026-06-09", "tipo": "Carrossel", "alcance": 8097, "views": 15260, "curtidas": 114, "coment": 1, "compart": 23, "salv": 24, "seg": 5, "eng": 162}, {"mes": "2026-06", "d": "2026-06-10", "tipo": "Imagem", "alcance": 8924, "views": 14360, "curtidas": 98, "coment": 0, "compart": 5, "salv": 5, "seg": 7, "eng": 108}, {"mes": "2026-06", "d": "2026-06-11", "tipo": "Carrossel", "alcance": 10851, "views": 20205, "curtidas": 93, "coment": 5, "compart": 7, "salv": 9, "seg": 2, "eng": 114}, {"mes": "2026-06", "d": "2026-06-13", "tipo": "Reels", "alcance": 181767, "views": 343320, "curtidas": 179, "coment": 3, "compart": 15, "salv": 3, "seg": 17, "eng": 200}, {"mes": "2026-06", "d": "2026-06-14", "tipo": "Reels", "alcance": 181579, "views": 340851, "curtidas": 878, "coment": 2, "compart": 62, "salv": 33, "seg": 15, "eng": 975}, {"mes": "2026-06", "d": "2026-06-16", "tipo": "Reels", "alcance": 6235, "views": 8121, "curtidas": 122, "coment": 8, "compart": 19, "salv": 9, "seg": 2, "eng": 158}, {"mes": "2026-06", "d": "2026-06-17", "tipo": "Carrossel", "alcance": 5558, "views": 11074, "curtidas": 119, "coment": 4, "compart": 21, "salv": 11, "seg": 1, "eng": 155}, {"mes": "2026-06", "d": "2026-06-20", "tipo": "Reels", "alcance": 6386, "views": 7678, "curtidas": 193, "coment": 6, "compart": 24, "salv": 5, "seg": 3, "eng": 228}, {"mes": "2026-06", "d": "2026-06-20", "tipo": "Carrossel", "alcance": 6937, "views": 14268, "curtidas": 125, "coment": 6, "compart": 8, "salv": 13, "seg": 3, "eng": 152}, {"mes": "2026-06", "d": "2026-06-21", "tipo": "Reels", "alcance": 9052, "views": 12247, "curtidas": 201, "coment": 15, "compart": 70, "salv": 33, "seg": 18, "eng": 319}, {"mes": "2026-06", "d": "2026-06-22", "tipo": "Reels", "alcance": 10925, "views": 17739, "curtidas": 319, "coment": 15, "compart": 45, "salv": 17, "seg": 14, "eng": 396}, {"mes": "2026-06", "d": "2026-06-23", "tipo": "Reels", "alcance": 7113, "views": 8102, "curtidas": 127, "coment": 10, "compart": 13, "salv": 5, "seg": 1, "eng": 155}, {"mes": "2026-06", "d": "2026-06-24", "tipo": "Reels", "alcance": 7099, "views": 9648, "curtidas": 119, "coment": 6, "compart": 28, "salv": 5, "seg": 6, "eng": 158}, {"mes": "2026-06", "d": "2026-06-25", "tipo": "Reels", "alcance": 11278, "views": 15109, "curtidas": 221, "coment": 10, "compart": 115, "salv": 47, "seg": 15, "eng": 393}, {"mes": "2026-06", "d": "2026-06-26", "tipo": "Reels", "alcance": 6560, "views": 7914, "curtidas": 121, "coment": 8, "compart": 44, "salv": 14, "seg": 6, "eng": 187}, {"mes": "2026-06", "d": "2026-06-27", "tipo": "Reels", "alcance": 7262, "views": 8949, "curtidas": 73, "coment": 6, "compart": 25, "salv": 20, "seg": 5, "eng": 124}, {"mes": "2026-06", "d": "2026-06-28", "tipo": "Reels", "alcance": 7491, "views": 9458, "curtidas": 168, "coment": 6, "compart": 19, "salv": 11, "seg": 6, "eng": 204}, {"mes": "2026-06", "d": "2026-06-29", "tipo": "Reels", "alcance": 6554, "views": 8548, "curtidas": 63, "coment": 1, "compart": 11, "salv": 8, "seg": 6, "eng": 83}, {"mes": "2026-06", "d": "2026-06-30", "tipo": "Imagem", "alcance": 7911, "views": 12776, "curtidas": 61, "coment": 0, "compart": 22, "salv": 22, "seg": 8, "eng": 105}, {"mes": "2026-07", "d": "2026-07-02", "tipo": "Reels", "alcance": 11127, "views": 14162, "curtidas": 155, "coment": 6, "compart": 61, "salv": 25, "seg": 17, "eng": 247}, {"mes": "2026-07", "d": "2026-07-03", "tipo": "Reels", "alcance": 5940, "views": 7677, "curtidas": 206, "coment": 6, "compart": 64, "salv": 21, "seg": 3, "eng": 297}, {"mes": "2026-07", "d": "2026-07-04", "tipo": "Reels", "alcance": 5411, "views": 7136, "curtidas": 135, "coment": 6, "compart": 13, "salv": 9, "seg": 4, "eng": 163}, {"mes": "2026-07", "d": "2026-07-05", "tipo": "Reels", "alcance": 6216, "views": 8105, "curtidas": 150, "coment": 5, "compart": 67, "salv": 34, "seg": 14, "eng": 256}, {"mes": "2026-07", "d": "2026-07-07", "tipo": "Reels", "alcance": 80370, "views": 97763, "curtidas": 178, "coment": 3, "compart": 42, "salv": 15, "seg": 14, "eng": 238}, {"mes": "2026-07", "d": "2026-07-08", "tipo": "Reels", "alcance": 83104, "views": 99955, "curtidas": 100, "coment": 0, "compart": 17, "salv": 12, "seg": 13, "eng": 129}, {"mes": "2026-07", "d": "2026-07-09", "tipo": "Carrossel", "alcance": 25256, "views": 55683, "curtidas": 776, "coment": 36, "compart": 94, "salv": 46, "seg": 6, "eng": 952}, {"mes": "2026-07", "d": "2026-07-10", "tipo": "Reels", "alcance": 76661, "views": 95287, "curtidas": 153, "coment": 4, "compart": 27, "salv": 5, "seg": 11, "eng": 189}, {"mes": "2026-07", "d": "2026-07-11", "tipo": "Reels", "alcance": 82319, "views": 104344, "curtidas": 137, "coment": 7, "compart": 26, "salv": 14, "seg": 8, "eng": 184}, {"mes": "2026-07", "d": "2026-07-12", "tipo": "Carrossel", "alcance": 6813, "views": 13870, "curtidas": 115, "coment": 2, "compart": 12, "salv": 13, "seg": 3, "eng": 142}, {"mes": "2026-07", "d": "2026-07-14", "tipo": "Reels", "alcance": 5554, "views": 7127, "curtidas": 40, "coment": 2, "compart": 5, "salv": 2, "seg": 5, "eng": 49}, {"mes": "2026-07", "d": "2026-07-15", "tipo": "Reels", "alcance": 6534, "views": 8395, "curtidas": 132, "coment": 2, "compart": 34, "salv": 13, "seg": 6, "eng": 181}, {"mes": "2026-07", "d": "2026-07-16", "tipo": "Reels", "alcance": 6434, "views": 8618, "curtidas": 90, "coment": 0, "compart": 34, "salv": 17, "seg": 3, "eng": 141}, {"mes": "2026-07", "d": "2026-07-17", "tipo": "Reels", "alcance": 7288, "views": 10263, "curtidas": 219, "coment": 22, "compart": 29, "salv": 20, "seg": 7, "eng": 290}, {"mes": "2026-07", "d": "2026-07-18", "tipo": "Reels", "alcance": 4425, "views": 5715, "curtidas": 85, "coment": 0, "compart": 8, "salv": 12, "seg": 3, "eng": 105}, {"mes": "2026-07", "d": "2026-07-19", "tipo": "Carrossel", "alcance": 9732, "views": 19897, "curtidas": 125, "coment": 1, "compart": 6, "salv": 9, "seg": 2, "eng": 141}, {"mes": "2026-07", "d": "2026-07-20", "tipo": "Reels", "alcance": 7352, "views": 10313, "curtidas": 111, "coment": 1, "compart": 7, "salv": 2, "seg": 3, "eng": 121}]};
+const $ = id => document.getElementById(id);
+const META=D.meta||{};
+document.title='Dashboard '+(META.cliente||'')+' · Keepads';
+$('mCliente').textContent=META.cliente||'Cliente';
+$('mSub').textContent=[(META.handle||''),(META.periodo||''),((META.n_posts||0)+' publicações')].filter(Boolean).join(' · ');
+$('mTag').textContent=META.posicionamento?('Orgânico · "'+META.posicionamento+'"'):'Orgânico';
+$('mHeadCount').textContent=new Intl.NumberFormat('pt-BR').format(META.n_posts||0);
+const fmt = n => new Intl.NumberFormat('pt-BR').format(Math.round(n));
+const fmtK = n => n>=1e6 ? (n/1e6).toFixed(1).replace('.',',')+'M' : n>=1e3 ? (n/1e3).toFixed(0)+'k' : n;
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $('v-'+b.dataset.v).classList.add('active');
+});
+
+const GREEN='#00CA9E',GREEND='#00a884',INK='#0D0D0D',RED='#ef5b4c',MUTE='#6b7280',GOLD='#d4a531';
+Chart.defaults.color=MUTE; Chart.defaults.font.family="'Poppins',sans-serif"; Chart.defaults.font.size=11;
+const grid={color:'rgba(13,13,13,.06)'};
+const RAW=D.raw, MONTHS=D.months, TYPES=['Reels','Imagem','Carrossel'];
+let curMes='todos';
+let dFrom='', dTo='';                 // intervalo de datas (YYYY-MM-DD)
+const rangeActive=()=> !!(dFrom && dTo);
+// predicado único de período: item.d é 'YYYY-MM-DD'
+function passDate(d){
+  if(rangeActive()) return d>=dFrom && d<=dTo;
+  return curMes=='todos' || d.slice(0,7)==curMes;
+}
+// rótulo curto dd/mm/aa a partir de 'YYYY-MM-DD'
+const dLabel=iso=> iso? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(2,4):'';
+
+// build month chips (mesmo filtro de período nas três abas)
+const chipsHTML='<button class="chip active" data-m="todos">Todo período</button>'+
+  MONTHS.map(m=>`<button class="chip" data-m="${m.key}">${m.label}</button>`).join('');
+['mesFilter','mesFilterComp','mesFilterMet'].forEach(id=>{ if($(id)) $(id).innerHTML=chipsHTML; });
+
+// chart instances (created once, updated on filter)
+let chMonth,chSeg,chSegTipo,chTipo;
+
+function agg(rows){
+  const s=k=>rows.reduce((a,r)=>a+r[k],0);
+  const alc=s('alcance'),eng=s('eng');
+  return {posts:rows.length,alcance:alc,views:s('views'),curtidas:s('curtidas'),
+    coment:s('coment'),compart:s('compart'),salv:s('salv'),seg:s('seg'),eng:eng,
+    er:alc?eng/alc*100:0,alcance_med:rows.length?alc/rows.length:0};
+}
+function byType(rows){
+  return TYPES.map(tp=>{
+    const sub=rows.filter(r=>r.tipo==tp);
+    const alc=sub.reduce((a,r)=>a+r.alcance,0);
+    return {tipo:tp,seg:sub.reduce((a,r)=>a+r.seg,0),
+      alcance:sub.length?Math.round(alc/sub.length):0,n:sub.length};
+  });
+}
+
+function render(){
+  const rows = RAW.filter(r=>passDate(r.d));
+  const t=agg(rows), bt=byType(rows);
+
+  $('kAlc').textContent=fmtK(t.alcance); $('kAlcmed').textContent=fmt(t.alcance_med);
+  $('kViews').textContent=fmtK(t.views); $('kSeg').textContent=fmt(t.seg);
+  $('kCur').textContent=fmt(t.curtidas); $('kComent').textContent=fmt(t.coment);
+  $('kSalv').textContent=fmt(t.salv); $('kComp').textContent=fmt(t.compart);
+  $('kEr').textContent=t.er.toFixed(2).replace('.',',')+'%';
+  $('kTxSeg').textContent=(t.alcance?t.seg/t.alcance*100:0).toFixed(2).replace('.',',')+'%';
+
+  // monthly line/bar: série completa sempre, destacando o mês selecionado (só no modo mês)
+  const ml=D.monthly.map(m=>m.label);
+  const selIdx = (rangeActive()||curMes=='todos')?-1:MONTHS.findIndex(m=>m.key==curMes);
+  const alcColors=D.monthly.map((m,i)=>selIdx<0||i==selIdx?'rgba(0,202,158,.55)':'rgba(0,202,158,.18)');
+  chMonth.data.datasets[0].backgroundColor=alcColors;
+  chMonth.update();
+
+  const segColors=D.monthly.map((m,i)=>{
+    if(selIdx>=0) return i==selIdx?GREEN:'rgba(0,202,158,.15)';
+    return m.seg>1000?GREEN:'rgba(0,202,158,.35)';
+  });
+  chSeg.data.datasets[0].backgroundColor=segColors;
+  chSeg.update();
+
+  chSegTipo.data.datasets[0].data=bt.map(b=>b.seg);
+  chSegTipo.update();
+  chTipo.data.datasets[0].data=bt.map(b=>b.alcance);
+  chTipo.update();
+
+  // insight text
+  let periodo;
+  if(rangeActive()) periodo=`De ${dLabel(dFrom)} a ${dLabel(dTo)}, o perfil`;
+  else if(curMes=='todos') periodo='Em '+(META.n_meses||MONTHS.length)+' meses, o perfil';
+  else periodo=`Em ${MONTHS.find(m=>m.key==curMes).label}, o perfil`;
+  // formato que mais converte seguidor (por eficiência seg/alcance), dinâmico por cliente
+  const efic=t.alcance?bt.map(b=>({tipo:b.tipo,seg:b.seg,ef:b.seg})):bt;
+  const bestFmt=[...bt].sort((a,b)=>b.seg-a.seg)[0]||{tipo:'Reels',seg:0};
+  const bestPct=t.seg?Math.round(bestFmt.seg/t.seg*100):0;
+  const segLabel=t.seg>0?`<b>${bestPct}% dos novos seguidores vieram de ${bestFmt.tipo}</b> (${fmt(bestFmt.seg)} de ${fmt(t.seg)}). `:'';
+  const bigReach=[...bt].sort((a,b)=>b.alcance-a.alcance)[0]||{};
+  const reachNote=(bigReach.tipo&&bigReach.tipo!==bestFmt.tipo)?`O formato <b>${bigReach.tipo}</b> teve o maior alcance médio (${fmtK(bigReach.alcance)}/post), mas converteu menos seguidor, alcance alto não é o mesmo que crescimento. `:'';
+  $('insightTxt').innerHTML=`${periodo} acumulou <b>${fmtK(t.alcance)} de alcance</b> e <b>${fmt(t.seg)} novos seguidores</b> em ${t.posts} conteúdos. ${segLabel}${reachNote}<b>Próximo passo:</b> priorizar e replicar o formato ${bestFmt.tipo}, é o que mais traz seguidor para este perfil.`;
+}
+
+// init charts once with full-period data
+const ml = D.monthly.map(m=>m.label);
+chMonth=new Chart($('chMonth'),{data:{labels:ml,datasets:[
+ {type:'bar',label:'Alcance',data:D.monthly.map(m=>m.alcance),backgroundColor:'rgba(0,202,158,.55)',borderColor:GREEN,borderWidth:1,borderRadius:5,yAxisID:'y',order:2},
+ {type:'line',label:'Engajamento',data:D.monthly.map(m=>m.eng),borderColor:INK,backgroundColor:INK,tension:.35,pointRadius:3,borderWidth:2.5,yAxisID:'y1',order:1}
+]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}}},
+ scales:{y:{grid,ticks:{callback:v=>fmtK(v)}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>fmtK(v)}},x:{grid:{display:false}}}}});
+
+chSeg=new Chart($('chSeg'),{type:'bar',data:{labels:ml,datasets:[{label:'Seguidores',data:D.monthly.map(m=>m.seg),
+ backgroundColor:D.monthly.map(m=>m.seg>1000?GREEN:'rgba(0,202,158,.35)'),borderRadius:5}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid,ticks:{callback:v=>fmtK(v)}},x:{grid:{display:false}}}}});
+
+chSegTipo=new Chart($('chSegTipo'),{type:'doughnut',data:{labels:TYPES,
+ datasets:[{data:byType(RAW).map(b=>b.seg),backgroundColor:[GREEN,RED,GOLD],borderColor:'#fff',borderWidth:3}]},
+ options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:14}}}}});
+
+chTipo=new Chart($('chTipo'),{type:'bar',data:{labels:TYPES,
+ datasets:[{label:'Alcance médio',data:byType(RAW).map(b=>b.alcance),backgroundColor:[GREEN,RED,GOLD],borderRadius:6}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid,ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false}}}}});
+
+// os chips de mês são ligados de forma global no final (applyMes), sincronizando as três abas
+
+// ====== COMPARATIVO MENSAL + CADÊNCIA ======
+const C = D.comp||[], CA = D.cadence||{};
+
+function deltaBadge(d){
+  if(d===null||d===undefined) return '<span style="color:var(--mute);font-size:10px">base</span>';
+  const up=d>=0, col=up?'var(--green-d)':'var(--red)', ar=up?'▲':'▼';
+  return `<span style="color:${col};font-size:10px;font-weight:700">${ar} ${Math.abs(d)}%</span>`;
+}
+function deltaPP(d){
+  if(d===null||d===undefined) return '<span style="color:var(--mute);font-size:10px">base</span>';
+  const up=d>=0, col=up?'var(--green-d)':'var(--red)', ar=up?'▲':'▼';
+  return `<span style="color:${col};font-size:10px;font-weight:700">${ar} ${Math.abs(d).toFixed(1).replace('.',',')}pp</span>`;
+}
+// tabela comparativa: todos os meses sempre visíveis; a linha do mês filtrado é destacada
+$('compBody').innerHTML=C.map(m=>`<tr data-mk="${m.key}">
+  <td class="hi">${m.label}</td>
+  <td class="r"><div class="num">${fmt(m.posts)}</div>${deltaBadge(m.d_posts)}</td>
+  <td class="r"><div class="num">${String(m.ppd).replace('.',',')}</div>${deltaBadge(m.d_ppd)}</td>
+  <td class="r"><div class="num">${fmtK(m.alcance)}</div>${deltaBadge(m.d_alcance)}</td>
+  <td class="r"><div class="num">${fmtK(m.alc_med)}</div></td>
+  <td class="r"><div class="num">${fmt(m.seg)}</div>${deltaBadge(m.d_seg)}</td>
+  <td class="r"><div class="num">${fmt(m.seg_med)}</div></td>
+  <td class="r"><div class="num">${m.tx_seg.toFixed(2).replace('.',',')}%</div>${deltaBadge(m.d_txseg)}</td>
+  <td class="r"><div class="num">${m.er.toFixed(1).replace('.',',')}</div>${deltaPP(m.d_er)}</td>
+</tr>`).join('');
+
+// gráficos criados uma vez, atualizados no filtro de período
+const cl=C.map(m=>m.label);
+let chVolMes=new Chart($('chVolMes'),{data:{labels:cl,datasets:[
+ {type:'bar',label:'Posts',data:C.map(m=>m.posts),backgroundColor:'rgba(0,202,158,.55)',borderColor:GREEN,borderWidth:1,borderRadius:5,yAxisID:'y',order:2},
+ {type:'line',label:'Posts/dia',data:C.map(m=>m.ppd),borderColor:INK,backgroundColor:INK,tension:.35,pointRadius:3,borderWidth:2.5,yAxisID:'y1',order:1}
+]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}}},
+ scales:{y:{grid,ticks:{precision:0}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{precision:0}},x:{grid:{display:false}}}}});
+
+let chSegVol=new Chart($('chSegVol'),{data:{labels:cl,datasets:[
+ {type:'bar',label:'Seguidores',data:C.map(m=>m.seg),backgroundColor:'rgba(0,202,158,.55)',borderColor:GREEN,borderWidth:1,borderRadius:5,yAxisID:'y',order:2},
+ {type:'line',label:'Posts',data:C.map(m=>m.posts),borderColor:INK,backgroundColor:INK,tension:.35,pointRadius:3,borderWidth:2.5,yAxisID:'y1',order:1}
+]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}}},
+ scales:{y:{grid,ticks:{callback:v=>fmtK(v)}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{precision:0}},x:{grid:{display:false}}}}});
+
+let chDaily=new Chart($('chDaily'),{type:'bar',data:{labels:(CA.daily||[]).map(d=>d.date),
+ datasets:[{label:'Posts no dia',data:(CA.daily||[]).map(d=>d.count),backgroundColor:GREEN,borderRadius:3}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].label}}},
+ scales:{y:{grid,ticks:{precision:0,stepSize:1}},x:{grid:{display:false},ticks:{maxTicksLimit:16,autoSkip:true,maxRotation:0}}}}});
+
+// leitura estratégica da cadência (período completo, estática)
+const cw=[];
+cw.push(['Cadência real', `${fmt(CA.total_posts)} posts em ${fmt(CA.active_days)} dias ativos, média de ${String(CA.ppd_active).replace('.',',')} por dia`]);
+if(CA.mais_seg&&CA.mais_ppd){
+  if(CA.mais_seg.label===CA.mais_ppd.label){
+    cw.push(['Volume puxou o crescimento', `${CA.mais_ppd.label} foi o mês de maior cadência e também o de maior captação, aqui postar mais andou junto com crescer`]);
+  }else{
+    cw.push(['Volume não é tudo', `${CA.mais_ppd.label} teve a maior cadência, mas quem mais captou seguidor foi ${CA.mais_seg.label}, frequência sozinha não garante crescimento`]);
+  }
+}
+if(CA.mais_seg_med){
+  cw.push(['Eficiência por post', `${CA.mais_seg_med.label} teve o melhor rendimento por publicação (${fmt(CA.mais_seg_med.seg_med)} seguidores por post), a qualidade pesou mais que o volume`]);
+}
+if(CA.mais_tx){
+  cw.push(['Taxa de seguidor', `${CA.mais_tx.label} teve a melhor conversão de alcance em seguidor (${String(CA.mais_tx.tx).replace('.',',')}% de quem foi alcançado seguiu), contra ${String(CA.tx_geral).replace('.',',')}% de média do período`]);
+}
+if(CA.corr!==null&&CA.corr!==undefined){
+  let t;
+  if(CA.corr>=0.5) t='forte e positiva, meses de mais posts tendem a captar mais seguidor';
+  else if(CA.corr>=0.2) t='fraca e positiva, postar mais ajuda pouco na captação';
+  else if(CA.corr>-0.2) t='praticamente nula, o volume de posts não explica o crescimento';
+  else t='negativa, nos meses de mais volume o rendimento por post caiu, sinal de conteúdo raso';
+  cw.push(['Correlação volume x seguidor', `${t} (índice ${String(CA.corr).replace('.',',')})`]);
+}
+$('cadWins').innerHTML=cw.map(x=>`<li>▸ <b>${x[0]}</b>, ${x[1]}</li>`).join('');
+
+let concTxt;
+if(CA.corr!==null&&CA.corr!==undefined&&CA.corr<0.2){
+  concTxt=`A cadência de ${String(CA.ppd_active).replace('.',',')} posts/dia não é o gargalo. O crescimento depende do <b>tipo de conteúdo</b>, não da quantidade. Antes de aumentar volume, replique os formatos que mais captaram seguidor.`;
+}else{
+  concTxt=`Há relação entre postar mais e captar mais seguidor neste perfil. Vale <b>manter ou subir a cadência</b> nos formatos que já convertem, sem produzir conteúdo raso só para encher o feed.`;
+}
+$('cadConc').innerHTML=`<div class="lbl">Leitura estratégica da cadência</div><p>${concTxt}</p>`;
+
+// ---- cadência filtrável por período (mês ou intervalo de datas)
+function cadFor(){
+  const days=(CA.daily||[]).filter(x=>passDate(x.d));
+  const total=days.reduce((a,d)=>a+d.count,0);
+  let maxd={date:'',count:0};
+  days.forEach(d=>{if(d.count>maxd.count)maxd=d;});
+  return {days,total,active:days.length,ppd:days.length?total/days.length:0,maxd};
+}
+function distFor(days){
+  let b1=0,b2=0,b3=0,b4=0;
+  days.forEach(d=>{if(d.count==1)b1++;else if(d.count==2)b2++;else if(d.count==3)b3++;else b4++;});
+  return [{faixa:'1 post/dia',dias:b1},{faixa:'2 posts/dia',dias:b2},{faixa:'3 posts/dia',dias:b3},{faixa:'4+ posts/dia',dias:b4}];
+}
+function renderComp(){
+  const cf=cadFor();
+  $('cTotal').textContent=fmt(cf.total);
+  $('cPpd').textContent=(Math.round(cf.ppd*100)/100).toString().replace('.',',');
+  $('cActive').textContent=fmt(cf.active);
+  $('cMaxDay').textContent=(cf.maxd.count||0)+' posts';
+  $('cMaxDayMeta').textContent=cf.maxd.date?('em '+cf.maxd.date):'';
+  if(rangeActive()) $('cSpanMeta').textContent='de '+dLabel(dFrom)+' a '+dLabel(dTo);
+  else if(curMes=='todos') $('cSpanMeta').textContent='em '+fmt(CA.span_days||0)+' dias de período';
+  else $('cSpanMeta').textContent='em '+(MONTHS.find(m=>m.key==curMes)||{}).label;
+
+  chDaily.data.labels=cf.days.map(d=>d.date);
+  chDaily.data.datasets[0].data=cf.days.map(d=>d.count);
+  chDaily.update();
+
+  const dist=distFor(cf.days), maxD=Math.max(...dist.map(x=>x.dias),1);
+  $('distbar').innerHTML=dist.map(x=>`<div class="tb-row">
+   <span>${x.faixa}</span>
+   <div class="tb-track"><div class="tb-fill" style="width:${Math.max(x.dias/maxD*100,3)}%"></div></div>
+   <span class="num" style="text-align:right">${x.dias}d</span>
+  </div>`).join('');
+
+  const selIdx = (rangeActive()||curMes=='todos')?-1:C.findIndex(m=>m.key==curMes);
+  const hl=i=>(selIdx<0||i==selIdx)?'rgba(0,202,158,.55)':'rgba(0,202,158,.16)';
+  chVolMes.data.datasets[0].backgroundColor=C.map((m,i)=>hl(i)); chVolMes.update();
+  chSegVol.data.datasets[0].backgroundColor=C.map((m,i)=>hl(i)); chSegVol.update();
+
+  document.querySelectorAll('#compBody tr').forEach(tr=>{
+    const on=!rangeActive() && tr.dataset.mk===curMes;
+    tr.querySelectorAll('td').forEach(td=>td.style.background=on?'var(--green-soft)':'');
+  });
+}
+
+// ====== METRICS TABLE ======
+const ALL = D.allposts;
+let mFmt='todos', mSearch='', mSort='ts', mAsc=false;
+const pcls={'Reels':'p-reel','Imagem':'p-img','Carrossel':'p-car'};
+
+function renderTable(){
+  let rows = ALL.filter(p=>(mFmt=='todos'||p.tipo==mFmt) && passDate(p.d) && (mSearch==''||p.desc.toLowerCase().includes(mSearch)));
+  rows.sort((a,b)=>{
+    let va=a[mSort], vb=b[mSort];
+    if(typeof va=='string'){va=va.toLowerCase();vb=vb.toLowerCase();return mAsc?(va<vb?-1:1):(va>vb?-1:1);}
+    return mAsc?va-vb:vb-va;
+  });
+  $('rowCount').textContent=rows.length+' posts';
+  $('mbody').innerHTML=rows.map(p=>`<tr>
+    <td>${p.data}</td>
+    <td><span class="pill ${pcls[p.tipo]}">${p.tipo}</span></td>
+    <td class="txt-col">${p.desc}…</td>
+    <td class="r">${fmt(p.alcance)}</td>
+    <td class="r">${p.views?fmt(p.views):'0'}</td>
+    <td class="r">${fmt(p.curtidas)}</td>
+    <td class="r">${fmt(p.coment)}</td>
+    <td class="r">${fmt(p.compart)}</td>
+    <td class="r">${fmt(p.salv)}</td>
+    <td class="r ${p.seg>50?'hi':''}">${p.seg?'+'+fmt(p.seg):'0'}</td>
+    <td class="r">${p.txseg.toFixed(2).replace('.',',')}</td>
+    <td class="r">${p.er.toFixed(1).replace('.',',')}</td>
+    <td><a class="lk" href="${p.link}" target="_blank" title="ver post">↗</a></td>
+  </tr>`).join('');
+  document.querySelectorAll('.mtable thead th').forEach(th=>{
+    th.classList.toggle('sorted',th.dataset.s==mSort);
+    th.classList.toggle('asc',th.dataset.s==mSort&&mAsc);
+  });
+}
+document.querySelectorAll('#fmtFilter .chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('#fmtFilter .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active'); mFmt=c.dataset.f; renderTable();
+});
+$('search').oninput=e=>{mSearch=e.target.value.toLowerCase().trim();renderTable();};
+document.querySelectorAll('.mtable thead th[data-s]').forEach(th=>th.onclick=()=>{
+  const s=th.dataset.s;
+  if(mSort==s){mAsc=!mAsc;}else{mSort=s;mAsc=false;}
+  renderTable();
+});
+
+// ====== FILTRO DE PERÍODO GLOBAL (mês OU intervalo de datas, sincroniza as três abas) ======
+function syncChips(){
+  const m = rangeActive()? '__none__' : curMes;
+  ['mesFilter','mesFilterComp','mesFilterMet'].forEach(id=>{
+    const box=$(id); if(!box) return;
+    box.querySelectorAll('.chip[data-m]').forEach(c=>c.classList.toggle('active', c.dataset.m===m));
+  });
+}
+function syncDates(){
+  document.querySelectorAll('.d-from').forEach(i=>i.value=dFrom);
+  document.querySelectorAll('.d-to').forEach(i=>i.value=dTo);
+}
+function applyFilter(){ syncChips(); syncDates(); render(); renderComp(); renderTable(); }
+
+// chips de mês: limpam o intervalo e aplicam o mês
+['mesFilter','mesFilterComp','mesFilterMet'].forEach(id=>{
+  const box=$(id); if(!box) return;
+  box.querySelectorAll('.chip[data-m]').forEach(c=>c.onclick=()=>{ curMes=c.dataset.m; dFrom=''; dTo=''; applyFilter(); });
+});
+
+// intervalo de datas: qualquer alteração propaga para as três abas
+const DMIN=META.dmin||'', DMAX=META.dmax||'';
+document.querySelectorAll('.d-from,.d-to').forEach(i=>{ if(DMIN)i.min=DMIN; if(DMAX)i.max=DMAX; });
+function onDateChange(){ if(dFrom&&dTo&&dFrom>dTo){const t=dFrom;dFrom=dTo;dTo=t;} if(rangeActive())curMes='todos'; applyFilter(); }
+document.querySelectorAll('.d-from').forEach(i=>i.onchange=()=>{ dFrom=i.value; onDateChange(); });
+document.querySelectorAll('.d-to').forEach(i=>i.onchange=()=>{ dTo=i.value; onDateChange(); });
+document.querySelectorAll('.d-clear').forEach(b=>b.onclick=()=>{ dFrom=''; dTo=''; curMes='todos'; applyFilter(); });
+
+applyFilter();
+
+</script>
+</body>
+</html>
